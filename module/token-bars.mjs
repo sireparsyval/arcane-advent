@@ -110,9 +110,9 @@ export function createArcaneTokenClass(BaseToken) {
             const baseline = this._aaNameplateY ?? height + gap;
             const inside = characterToken(this);
             const bars = resourceBars(this);
-            // Center character names on the upper edge, regardless of text anchor.
+            // Keep the entire name above the upper edge, regardless of text anchor.
             this.nameplate.y = inside
-                ? (this.nameplate.height ?? 0) * ((this.nameplate.anchor?.y ?? 0) - 0.5)
+                ? -gap - (this.nameplate.height ?? 0) * (1 - (this.nameplate.anchor?.y ?? 0))
                 : baseline;
             if (!belowTokens() || !this.bars) {
                 this._layoutArcaneElevation();
@@ -185,7 +185,7 @@ export function registerTokenBars() {
     registerCombatTokenHUD();
     game.settings.register(SCOPE, "tokenBarsBelow", {
         name: "Placer les deux barres sous les jetons",
-        hint: "Accole les deux barres sous le jeton. Pour les personnages, le nom chevauche le bord supérieur, l’élévation reste en bas dans le cadre et les champs PdC/PdF sont côte à côte en dessous.",
+        hint: "Accole les deux barres sous le jeton. Pour les personnages, le nom est au-dessus du cadre, l’élévation reste en bas à l’intérieur et les champs PdC/PdF sont côte à côte en dessous.",
         scope: "world", config: true, type: Boolean, default: true, onChange: refreshTokenBars
     });
     for (const resource of Object.values(RESOURCES)) {

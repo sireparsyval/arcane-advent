@@ -117,35 +117,35 @@ test("turning the bottom layout off restores native positions", () => {
     assert.equal(token.nameplate.y, 103);
 });
 
-test("les noms des personnages et PNJ chevauchent la bordure supérieure à mi-hauteur, quelle que soit leur ancre", () => {
+test("les noms des personnages et PNJ restent entièrement au-dessus du cadre, quelle que soit leur ancre", () => {
     for (const type of ["character", "npc"]) for (const anchor of [0, 0.5, 1]) {
         const token = fixture(); token.actor = { type };
         token.nameplate.height = 20; token.nameplate.anchor = { y: anchor };
         token._refreshNameplate();
         assert.deepEqual(token.nameplate.style, { fontFamily: "Vecna", fontWeight: "700", fontSize: 24, fill: "#ffffff", dropShadow: false, stroke: "#000000", strokeThickness: 2 });
-        const center = () => token.nameplate.y + token.nameplate.height * (0.5 - anchor);
-        assert.equal(center(), 0);
+        const bottom = () => token.nameplate.y + token.nameplate.height * (1 - anchor);
+        assert.equal(bottom(), -2);
         token.drawBars(); token._refreshNameplate(); token._refreshSize();
-        assert.equal(center(), 0);
+        assert.equal(bottom(), -2);
         assert.ok(token.bar1.y > token.height);
         token.height = 200; canvas.dimensions.uiScale = 2;
         token._refreshSize(); token.drawBars();
-        assert.equal(center(), 0);
+        assert.equal(bottom(), -4);
         token.nameplate.visible = false; token._refreshNameplate();
         assert.equal(token.nameplate.visible, false);
-        assert.equal(center(), 0);
+        assert.equal(bottom(), -4);
     }
 });
 
-test("le nom reste sur le bord supérieur sans barres et l’élévation évite la barre basse en mode natif", () => {
+test("le nom reste hors du cadre sans barres et l’élévation évite la barre basse en mode natif", () => {
     const token = fixture(); token.actor = { type: "character" }; token.nameplate.height = 20;
     token.bars = null; token._refreshNameplate();
-    assert.equal(token.nameplate.y, -10);
+    assert.equal(token.nameplate.y, -22);
     token.tooltip = { y: -10, height: 20, anchor: { y: 1 } };
     token.bars = { bar1: token.bar1, bar2: token.bar2 };
     settings.set("tokenBarsBelow", false); token.drawBars();
     assert.equal(token.bar1.y, 92);
-    assert.equal(token.nameplate.y, -10);
+    assert.equal(token.nameplate.y, -22);
     assert.equal(token.tooltip.y, 90);
 });
 
