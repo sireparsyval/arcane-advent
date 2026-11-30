@@ -1652,7 +1652,8 @@ body.detached > .aa-detached-sheet .window-content {
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
-    border: 1px solid #c6a66f;
+    border: 1px solid #82b8e3;
+    box-shadow: 0 0 5px #82b8e344;
     cursor: default;
 }
 #token-hud .aa-token-defenses .aa-token-shield {
@@ -1660,7 +1661,7 @@ body.detached > .aa-detached-sheet .window-content {
     text-align: center;
     color: #fff;
     background: #222c;
-    border: 1px solid #c6a66f;
+    border: 1px solid #82b8e3;
     border-radius: 4px;
     font-size: 13px;
 }
