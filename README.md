@@ -1,5 +1,32 @@
 # arcane-advent
 
+## Menu manette — première version
+
+Sélectionner un seul personnage ou PNJ contrôlable, puis cliquer sur **Menu
+manette** (icône de manette dans les outils des jetons). Le même bouton ferme
+le menu. Un raccourci peut être attribué dans les raccourcis clavier Foundry,
+à **Afficher / masquer le menu manette**.
+
+Le pavé directionnel haut/bas ou le stick gauche parcourt les lignes. Le bouton
+du bas accepte, celui de droite revient au menu précédent puis ferme le menu.
+Le clavier permet également **↑ / ↓**, **Entrée** et **Échap**. Les légendes sous
+le menu sont cliquables et suivent le réglage personnel **Manette — légendes
+des boutons** : Xbox, PlayStation, Switch ou Générique (Bouton 1, 2…). Ce réglage
+change les noms affichés, sans déplacer les commandes sur la manette.
+
+Les sous-menus chevauchent les menus précédents, qui restent visibles et
+assombris. Les longs noms défilent lorsqu’ils sont sélectionnés. Les armes
+équipées affichent un aperçu de l’attaque et de leur formule de dégâts selon
+la prise à une/deux mains. Les légendes Attaquer, Dégâts et Dégâts bonus
+apparaissent alors. L’inventaire conserve les objets dans leurs contenants.
+
+Cette étape sert uniquement à parcourir les menus : **aucun jet, déplacement,
+changement de posture, équipement ou consommation n’est exécuté**. Les menus
+Sorts et Consommables restent vides en attendant leurs futurs gestionnaires.
+Les traits et aptitudes existants exposent leurs jets, conditions et effets en
+lecture seule. La navigation manette utilise les contrôleurs reconnus par le
+navigateur avec une disposition standard ; le clavier reste disponible.
+
 ## Barres de raccourcis des personnages
 
 Le bouton **👤**, qui remplace le bouton Effacer en gardant ses dimensions,

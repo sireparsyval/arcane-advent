@@ -30,6 +30,7 @@ import { ArcaneCharacterSheet } from "./module/applications/actor/character-shee
 import { ArcaneInventoryItemSheet } from "./module/applications/item/inventory-item-sheet.mjs";
 import { registerArcaneHotbar, runArcaneShortcut } from "./module/shortcuts.mjs";
 import { registerCharacterHotbars } from "./module/character-hotbar.mjs";
+import { registerControllerMenu } from "./module/applications/controller-menu.mjs";
 import { registerArcaneText } from "./module/arcane-text.mjs";
 import { GlyphData } from "./module/data/glyph-data.mjs";
 import { GlyphSheet } from "./module/applications/item/glyph-sheet.mjs";
@@ -64,6 +65,7 @@ Hooks.once("init", () => {
     registerObjectMotion();
     registerArcaneHotbar();
     registerCharacterHotbars();
+    registerControllerMenu();
     registerArcaneText();
     registerGlyphCatalog();
     registerTokenBars();

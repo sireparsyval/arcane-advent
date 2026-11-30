@@ -238,5 +238,8 @@ await runCharacterHotbarTests({ test, assert, equal });
 const { runCombatHUDTests } = await import("./token-combat-hud.mjs");
 await runCombatHUDTests({ test, assert, equal });
 
+const { runControllerMenuTests } = await import("./controller-menu.mjs");
+await runControllerMenuTests({ test, assert, equal });
+
 document.querySelector("pre").textContent = JSON.stringify(results);
 document.body.dataset.status = results.every(result => result.passed) ? "passed" : "failed";
