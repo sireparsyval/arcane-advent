@@ -1,4 +1,4 @@
-import { renderCombatTokenHUD } from "../../module/token-combat-hud.mjs";
+import { renderCombatTokenHUD, toggleDefenseHUD } from "../../module/token-combat-hud.mjs";
 
 export async function runCombatHUDTests({ test, assert, equal }) {
     const root = document.createElement("div");
@@ -9,7 +9,8 @@ export async function runCombatHUDTests({ test, assert, equal }) {
             if (changes["system.defense.stance"]) this.system.defense.stance = changes["system.defense.stance"];
             if (changes["system.rollMode"]) this.system.rollMode = changes["system.rollMode"];
         } };
-    const app = { document: { actor }, render() { draw(); } };
+    const token = { actor };
+    const app = { document: { actor }, object: token, rendered: true, render() { draw(); } };
     const draw = () => {
         root.innerHTML = '<div class="col left"><button data-action="sort"></button><button data-action="locked"></button><button data-action="config"></button></div><div class="col right"><button data-action="visibility"></button><button data-action="togglePalette" data-palette="effects"></button><div class="palette" data-palette="effects"></div><button data-action="togglePalette" data-palette="movementActions"></button><div class="palette" data-palette="movementActions"></div><button data-action="target"></button><button data-action="combat"></button></div>';
         renderCombatTokenHUD(app, root);
@@ -50,6 +51,10 @@ export async function runCombatHUDTests({ test, assert, equal }) {
         assert([...panel.querySelectorAll("input")].every(input => input.readOnly), "Defense inputs are editable");
         assert(panel.getBoundingClientRect().bottom < root.getBoundingClientRect().top, "Defenses overlap the token");
         await click("defenses"); assert(!root.querySelector(".aa-token-defenses"), "Hide did not remove the panel");
+        await toggleDefenseHUD(app, token);
+        assert(root.querySelector(".aa-token-defenses"), "Keyboard toggle did not show defenses");
+        await click("defenses");
+        assert(!root.querySelector(".aa-token-defenses"), "Button and keyboard toggle do not share their state");
     });
     await test("HUD defenses reuse armor and active effect reduction tooltips", async () => {
         actor.items = [{ type: "protection", system: { equipped: true, zones: new Set(["torso"]), damageReductions: { Feu: 3 } } }];

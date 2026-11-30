@@ -10,6 +10,28 @@ const MODE_VIEWS = {
     normal: ["Neutre", "fa-minus"], advantage: ["Avantage", "fa-up-long"], disadvantage: ["Désavantage", "fa-down-long"]
 };
 const defenseVisibility = new WeakMap();
+const pendingDefenseHUD = new WeakSet();
+
+export async function toggleDefenseHUD(app, token) {
+    if (!app || pendingDefenseHUD.has(app) || !["character", "npc"].includes(token?.actor?.type)) return;
+    pendingDefenseHUD.add(app);
+    try {
+        const alreadyOpen = app.rendered && app.object === token;
+        defenseVisibility.set(app, alreadyOpen ? !(defenseVisibility.get(app) ?? false) : true);
+        if (alreadyOpen) await app.render({ force: true });
+        else await app.bind(token);
+    } finally { pendingDefenseHUD.delete(app); }
+}
+
+export function toggleSelectedTokenDefenses() {
+    if (!canvas?.ready || !canvas.tokens?.active) return false;
+    const selected = canvas.tokens.controlled ?? [];
+    const hud = canvas.hud?.token;
+    const token = selected.length === 1 ? selected[0] : selected.length === 0 && hud?.rendered ? hud.object : null;
+    if (!hud || !["character", "npc"].includes(token?.actor?.type) || !(token.isOwner || game.user.isGM)) return false;
+    void toggleDefenseHUD(hud, token).catch(error => ui.notifications.error(error.message));
+    return true;
+}
 
 export function nextCombatState(value, states) {
     return states[(states.indexOf(value) + 1) % states.length];
@@ -132,6 +154,13 @@ export function renderCombatTokenHUD(app, html) {
 }
 
 export function registerCombatTokenHUD() {
+    game.keybindings?.register("arcane-advent", "toggleTokenDefenses", {
+        name: "Afficher / masquer les Défenses du personnage",
+        hint: "Affiche ou masque les valeurs de Défense du personnage sélectionné. Ouvre son menu de jeton si nécessaire. Sélectionnez un seul personnage.",
+        editable: [{ key: "KeyV" }],
+        onDown: toggleSelectedTokenDefenses,
+        repeat: false
+    });
     Hooks.on("renderTokenHUD", renderCombatTokenHUD);
     const refresh = actor => {
         if (!actor || !canvas?.ready) return;
