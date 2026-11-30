@@ -209,7 +209,7 @@ test("les stances appliquent les avantages et désavantages croisés aux seuls J
     assert.equal(activeCharacterEffects(actor).length, 0);
 });
 
-test("les stances conservent les Défenses habituelles et partielles à côté de la Garde", () => {
+test("les stances conservent les Défenses habituelles et partielles à côté de la Blocage", () => {
     const model = character([
         { type: "shield", system: { equipped: true, guardEnabled: true, defenseBonus: 2 } },
         { type: "protection", system: { equipped: true, zones: ["torso"], defenseBonus: 3 } }

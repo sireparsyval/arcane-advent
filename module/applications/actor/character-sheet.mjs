@@ -750,10 +750,10 @@ export class ArcaneCharacterSheet
         const guard = guards.length === 1 ? guards[0] : null;
         const stats = guard ? this.actor.getGuardStatistics(guard) : null;
         const guardLabel = stats
-            ? `${guard.name} — Défense de Garde ${stats.defense} · JS ${signedModifier(stats.savingThrowModifier)}. ${stats.calculation}`
+            ? `${guard.name} — Défense de Blocage ${stats.defense} · JS ${signedModifier(stats.savingThrowModifier)}. ${stats.calculation}`
             : guards.length > 1
-                ? "Un seul équipement de Garde peut être équipé à la fois."
-                : "Équipez une arme ou un bouclier permettant la Garde.";
+                ? "Un seul équipement de Blocage peut être équipé à la fois."
+                : "Équipez une arme ou un bouclier permettant le Blocage.";
         context.combatStances = Object.entries(COMBAT_STANCES).map(([key, stance]) => ({
             key, label: stance.label, selected: key === this.actor.system.defense.stance,
             title: `Avantage aux jets de sauvegarde de ${stance.saveLabel} ; désavantage aux jets de sauvegarde de ${stance.disadvantageSaveLabel}`
@@ -764,7 +764,7 @@ export class ArcaneCharacterSheet
             defense: stats?.defense,
             available: this.isEditable && canRollGuard(this.actor, guard),
             title: stats && this.actor.system.defense.stance !== "defend"
-                ? `${guardLabel}. Activez Se Défendre pour lancer la Garde.`
+                ? `${guardLabel}. Activez Garde pour lancer le Blocage.`
                 : guardLabel
         };
 

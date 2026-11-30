@@ -61,7 +61,7 @@ test("Expertise hors équipement : Autre", () => {
     assert.equal(expertiseMatches(expertise({ domain: "other" }), null), true);
 });
 
-test("Garde est une propriété requise ou exclue indépendamment de Deux mains", () => {
+test("Blocage est une propriété requise ou exclue indépendamment de Deux mains", () => {
     const required = expertise({ classes: [], propertyFilters: { guard: "required" } });
     const excluded = expertise({ classes: ["Épée"], propertyFilters: { guard: "excluded" } });
     assert.equal(expertiseMatches(required, weapon("Épée", ["guard"])), true);

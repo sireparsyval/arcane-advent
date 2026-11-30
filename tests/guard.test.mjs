@@ -21,21 +21,21 @@ test("Scutum FOR 14 / DEF +2 / expertise 3 : Défense 17 et JS +7", () => {
     assert.deepEqual(calculate(shield(), 2, -1, 3), { defense: 17, savingThrowModifier: 7 });
 });
 
-test("la DEX positive augmente la Garde d'une arme", () => {
+test("la DEX positive augmente la Blocage d'une arme", () => {
     assert.deepEqual(calculate(weapon(), 2, 4, 2), { defense: 18, savingThrowModifier: 8 });
 });
 
-test("la DEX négative pénalise la Garde d'arme uniquement", () => {
+test("la DEX négative pénalise la Blocage d'arme uniquement", () => {
     assert.deepEqual(calculate(weapon(), 1, -3, 2), { defense: 10, savingThrowModifier: 0 });
     assert.deepEqual(calculate(shield(), 1, -3, 2), { defense: 15, savingThrowModifier: 5 });
 });
 
-test("la CON négative pénalise uniquement la Garde au bouclier", () => {
+test("la CON négative pénalise uniquement la Blocage au bouclier", () => {
     assert.deepEqual(calculate(shield(), 2, -1, 3, -2), { defense: 15, savingThrowModifier: 5 });
     assert.deepEqual(calculate(weapon(), 2, -1, 2, -2), { defense: 13, savingThrowModifier: 3 });
 });
 
-test("la CON positive augmente la Garde au bouclier", () => {
+test("la CON positive augmente la Blocage au bouclier", () => {
     assert.deepEqual(calculate(shield(), 2, -1, 3, 4), { defense: 21, savingThrowModifier: 11 });
 });
 
@@ -45,14 +45,14 @@ test("le JS et la Défense gardent toujours un écart de 10, même avec un malus
     assert.equal(result.defense - result.savingThrowModifier, 10);
 });
 
-test("Garde fonctionne sans Deux mains et sans l'ancien indicateur", () => {
+test("Blocage fonctionne sans Deux mains et sans l'ancien indicateur", () => {
     for (const properties of [new Set(["guard"]), ["guard"]]) {
         assert.deepEqual(calculate(weapon({ properties, guardEnabled: false })),
             { defense: 13, savingThrowModifier: 3 });
     }
 });
 
-test("Deux mains seul et l'ancien indicateur seuls ne donnent pas la Garde", () => {
+test("Deux mains seul et l'ancien indicateur seuls ne donnent pas la Blocage", () => {
     assert.equal(calculate(weapon({ properties: new Set(["twoHanded"]), guardEnabled: true })), null);
     assert.equal(calculate(weapon({ properties: [], guardEnabled: true })), null);
 });

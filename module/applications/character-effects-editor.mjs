@@ -291,7 +291,7 @@ export async function openCharacterEffectsManager(actor) {
             { label: `Test de ${label}`, type: "ability", ability: key }, { label: `JS de ${label}`, type: "save", ability: key }
         ]);
         for (const item of actor.items.filter(item => item.type === "skill")) rows.push({ label: item.name, type: "skill", ability: item.system.ability, skillId: item.id, skillName: item.name });
-        rows.push({ label: "Initiative", type: "initiative", ability: "dexterity" }, { label: "Garde", type: "guard", ability: "strength" });
+        rows.push({ label: "Initiative", type: "initiative", ability: "dexterity" }, { label: "Blocage", type: "guard", ability: "strength" });
         rows.push({ label: "Attaque (FOR)", type: "attack", ability: "strength" }, { label: "Attaque (DEX)", type: "attack", ability: "dexterity" }, { label: "Contre-la-Mort", type: "death" });
         for (const [key, label] of Object.entries(EFFECT_ABILITIES)) rows.push({ label: `Aptitude (${label})`, type: "aptitude", abilities: [key] });
         rows.push({ label: "Dégâts — Arme improvisée", type: "damage", damageSource: "improvised" });

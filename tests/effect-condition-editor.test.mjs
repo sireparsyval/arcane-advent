@@ -347,7 +347,7 @@ test("le récapitulatif montre les avantages et désavantages de la stance puis 
 
     actor.system.defense.stance = "defend";
     for (const { listener } of actorHooks.values()) listener(actor);
-    assert.match(dialog.root.innerHTML, /Stance de Défense — Se Défendre/);
+    assert.match(dialog.root.innerHTML, /Stance de Défense — Garde/);
     assert.match(dialog.root.innerHTML, /Jets de sauvegarde · Constitution · Avantage/);
     assert.match(dialog.root.innerHTML, /Jets de sauvegarde · Dextérité · Désavantage/);
     assert.match(dialog.root.innerHTML, /<td>JS de Dextérité<\/td><td>—<\/td><td>Oui<\/td><td>Désavantage<\/td>/);

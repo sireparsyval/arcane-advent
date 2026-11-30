@@ -14,7 +14,7 @@ export function canRollGuard(actor, item) {
     return actor?.system?.defense?.stance === "defend" && equipped.length === 1 && equipped[0] === item;
 }
 
-// Une seule source de calcul pour la Défense passive de Garde et son JS actif.
+// Une seule source de calcul pour la Défense passive de Blocage et son JS actif.
 export function guardValues(item, { strengthModifier, dexterityModifier, constitutionModifier, expertiseBonus }) {
     if (!item?.system?.equipped || !equipmentAllowsGuard(item)) return null;
 

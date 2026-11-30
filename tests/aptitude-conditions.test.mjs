@@ -56,9 +56,9 @@ test("une condition sans cible ne peut pas correspondre à des champs vides", ()
     assert.equal(aptitudeConditionStatus(actor, condition("luqa", "", 1, ">=")), false);
 });
 
-test("la propriété Garde peut servir de condition d'équipement", () => {
+test("la propriété Blocage peut servir de condition d'équipement", () => {
     assert.ok(conditionKeyChoices(actor, "equipmentProperty")
-        .some(choice => choice.value === "guard" && choice.label === "Garde"));
+        .some(choice => choice.value === "guard" && choice.label === "Blocage"));
     const subject = { ...actor, items: [{ type: "weapon",
         system: { equipped: true, properties: new Set(["guard"]) } }] };
     assert.equal(aptitudeConditionStatus(subject, condition("equipmentProperty", "guard", 1, "=")), true);
@@ -66,9 +66,9 @@ test("la propriété Garde peut servir de condition d'équipement", () => {
     assert.equal(aptitudeConditionStatus(subject, condition("equipmentProperty", "guard", 1, "=")), false);
 });
 
-test("les conditions de stance distinguent actif et inactif pour Esquive et Se Défendre", () => {
+test("les conditions de stance distinguent actif et inactif pour Esquive et Garde", () => {
     assert.deepEqual(conditionKeyChoices(actor, "defenseStance"), [
-        { value: "dodge", label: "Esquive" }, { value: "defend", label: "Se Défendre" }
+        { value: "dodge", label: "Esquive" }, { value: "defend", label: "Garde" }
     ]);
     for (const stance of [undefined, "none", "dodge", "defend"]) {
         const subject = { ...actor, system: { ...actor.system, defense: { stance } } };

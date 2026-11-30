@@ -1,9 +1,9 @@
-// Expertise : règles communes aux jets d'armes, de Garde et d'Aptitudes.
+// Expertise : règles communes aux jets d'armes, de Blocage et d'Aptitudes.
 // Chaque expertise est comptée une seule fois, même si plusieurs classes correspondent.
 export const WEAPON_PROPERTIES = Object.freeze({
     twoHanded: "Deux mains",
     finesse: "Finesse",
-    guard: "Garde",
+    guard: "Blocage",
     thrown: "Lancer",
     light: "Légère",
     heavy: "Lourde",

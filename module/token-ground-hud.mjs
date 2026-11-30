@@ -10,6 +10,7 @@ export function renderGroundTokenHUD(app, html) {
     if (!root || !app.document) return;
     const eye = root.querySelector('[data-action="visibility"]'), elevation = root.querySelector(".col.left .elevation");
     if (eye && elevation) elevation.after(eye);
+    elevation?.remove();
     const source = inventoryForToken(app.document);
     if (source?.type !== "storage" || isGroundTemplate(source)) return;
     const right = root.querySelector(".col.right");

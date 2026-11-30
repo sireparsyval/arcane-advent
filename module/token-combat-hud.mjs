@@ -1,0 +1,111 @@
+import { activeCharacterEffects } from "./character-effects.mjs";
+import { bindDefenseReductionTooltips, DEFENSE_ZONE_LABELS } from "./defense-reductions.mjs";
+
+const STANCES = ["none", "dodge", "defend"];
+const MODES = ["normal", "advantage", "disadvantage"];
+const STANCE_VIEWS = {
+    none: ["Neutre", "fa-person"], dodge: ["Esquive", "fa-shoe-prints"], defend: ["Garde", "fa-shield-halved"]
+};
+const MODE_VIEWS = {
+    normal: ["Neutre", "fa-minus"], advantage: ["Avantage", "fa-up-long"], disadvantage: ["Désavantage", "fa-down-long"]
+};
+const defenseVisibility = new WeakMap();
+
+export function nextCombatState(value, states) {
+    return states[(states.indexOf(value) + 1) % states.length];
+}
+
+export function stanceTokenIcon(actor) {
+    if (!["character", "npc"].includes(actor?.type)) return null;
+    return { dodge: "icons/svg/wingfoot.svg", defend: "icons/svg/shield.svg" }[actor.system?.defense?.stance] ?? null;
+}
+
+export function renderCombatTokenHUD(app, html) {
+    const root = html?.querySelector ? html : html?.[0];
+    const actor = app.document?.actor;
+    if (!root || !["character", "npc"].includes(actor?.type)) return;
+    const right = root.querySelector(".col.right"), left = root.querySelector(".col.left");
+    if (!right || !left) return;
+    root.querySelectorAll("[data-aa-combat-control], .aa-token-defenses").forEach(element => element.remove());
+    const editable = Boolean(actor.isOwner || game.user.isGM);
+    const makeButton = (key, label, icon) => {
+        const button = root.ownerDocument.createElement("button");
+        button.type = "button"; button.className = "control-icon";
+        button.dataset.aaCombatControl = key;
+        button.title = label; button.setAttribute("aria-label", label);
+        const image = root.ownerDocument.createElement("i");
+        image.className = `fa-solid ${icon}`; image.setAttribute("aria-hidden", "true"); button.append(image);
+        return button;
+    };
+    for (const [key, field, states, views, current] of [
+        ["stance", "system.defense.stance", STANCES, STANCE_VIEWS, actor.system.defense?.stance ?? "none"],
+        ["mode", "system.rollMode", MODES, MODE_VIEWS, actor.system.rollMode ?? "normal"]
+    ]) {
+        const [label, icon] = views[current] ?? views[states[0]];
+        const next = nextCombatState(current, states);
+        const button = makeButton(key, `${key === "stance" ? "Stance" : "Jets manuels"} : ${label} · Passer à ${views[next][0]}`, icon);
+        button.classList.toggle("active", current !== states[0]);
+        button.disabled = !editable;
+        button.addEventListener("click", async event => {
+            event.preventDefault(); event.stopPropagation();
+            if (button.disabled || !(actor.isOwner || game.user.isGM)) return;
+            button.disabled = true;
+            try {
+                const value = key === "stance" ? actor.system.defense?.stance : actor.system.rollMode;
+                await actor.update({ [field]: nextCombatState(value ?? states[0], states) });
+            } catch (error) { ui.notifications.error(error.message); }
+            finally { if (app.document?.actor === actor) app.render({ force: true }); }
+        });
+        right.append(button);
+    }
+
+    const shown = defenseVisibility.get(app) ?? false;
+    const toggle = makeButton("defenses", `${shown ? "Masquer" : "Afficher"} les Défenses`, "fa-shield");
+    toggle.classList.toggle("active", shown); toggle.setAttribute("aria-pressed", String(shown));
+    const lock = left.querySelector('[data-action="locked"]');
+    if (lock) lock.before(toggle); else left.append(toggle);
+    toggle.addEventListener("click", event => {
+        event.preventDefault(); event.stopPropagation();
+        defenseVisibility.set(app, !shown);
+        app.render({ force: true });
+    });
+    if (!shown) return;
+    const panel = root.ownerDocument.createElement("div");
+    panel.className = "aa-token-defenses";
+    panel.setAttribute("aria-label", "Défenses du personnage");
+    for (const [zone, label] of Object.entries(DEFENSE_ZONE_LABELS)) {
+        const field = root.ownerDocument.createElement("label");
+        field.className = "attribute"; field.dataset.defenseZone = zone;
+        const name = root.ownerDocument.createElement("span"); name.textContent = label;
+        const value = root.ownerDocument.createElement("input");
+        value.type = "text"; value.readOnly = true;
+        value.value = String(actor.system.defense?.zones?.[zone] ?? 0);
+        value.setAttribute("aria-label", `Défense — ${label}`);
+        field.append(name, value); panel.append(field);
+    }
+    const shields = Array.from(actor.items ?? []).filter(item => item.type === "shield" && item.system?.equipped);
+    if (shields.length) {
+        const shield = root.ownerDocument.createElement("span"); shield.dataset.defenseShield = "";
+        shield.className = "aa-token-shield";
+        shield.textContent = `Bouclier +${shields.reduce((sum, item) => sum + (Number(item.system.defenseBonus) || 0), 0)}`;
+        panel.append(shield);
+    }
+    bindDefenseReductionTooltips(panel, actor.items ?? [], activeCharacterEffects(actor));
+    root.append(panel);
+}
+
+export function registerCombatTokenHUD() {
+    Hooks.on("renderTokenHUD", renderCombatTokenHUD);
+    const refresh = actor => {
+        if (!actor || !canvas?.ready) return;
+        for (const token of canvas.tokens?.placeables ?? []) {
+            if (token.actor === actor || token.actor?.uuid === actor.uuid) token.drawEffects();
+        }
+        const hud = canvas.hud?.token;
+        if (hud?.rendered && (hud.document?.actor === actor || hud.document?.actor?.uuid === actor.uuid)) hud.render({ force: true });
+    };
+    Hooks.on("updateActor", refresh);
+    for (const event of ["createItem", "updateItem", "deleteItem", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) {
+        Hooks.on(event, document => refresh(document.parent?.documentName === "Actor" ? document.parent : document.parent?.actor));
+    }
+}

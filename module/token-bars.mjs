@@ -1,4 +1,5 @@
 import { registerTokenMovementSettings, tokenMovementSpeed } from "./token-movement.mjs";
+import { registerCombatTokenHUD, stanceTokenIcon } from "./token-combat-hud.mjs";
 
 const SCOPE = "arcane-advent";
 const RESOURCES = {
@@ -27,6 +28,15 @@ function resourceBars(token) {
 export function createArcaneTokenClass(BaseToken) {
     return class ArcaneToken extends BaseToken {
         _aaNameplateY = null;
+
+        async _drawEffects() {
+            await super._drawEffects();
+            const icon = stanceTokenIcon(this.actor);
+            if (icon) {
+                await this._drawEffect(icon);
+                this.renderFlags.set({ refreshEffects: true });
+            }
+        }
 
         _getAnimationMovementSpeed(options = {}) {
             if (Number.isFinite(options.movementSpeed) && options.movementSpeed > 0) return options.movementSpeed;
@@ -64,6 +74,22 @@ export function createArcaneTokenClass(BaseToken) {
             this._layoutArcaneBars();
         }
 
+        _refreshTooltip() {
+            super._refreshTooltip();
+            this._layoutArcaneElevation();
+        }
+
+        _layoutArcaneElevation() {
+            if (!this.tooltip) return;
+            const { height } = this.document.getSize();
+            const bars = resourceBars(this);
+            // Elevation stays readable over the status bars, without a HUD input.
+            const top = bars.length ? Math.min(...bars.map(bar => bar.y)) : height;
+            const bottom = bars.length ? Math.max(...bars.map(bar => bar.y + bar.height)) : height;
+            const anchor = this.tooltip.anchor?.y ?? 1;
+            this.tooltip.y = (top + bottom) / 2 + (anchor - 0.5) * (this.tooltip.height ?? 0);
+        }
+
         drawBars() {
             const result = super.drawBars();
             this._layoutArcaneBars();
@@ -88,9 +114,10 @@ export function createArcaneTokenClass(BaseToken) {
             let y = height + gap;
             for (const bar of bars) {
                 bar.position.set(0, y);
-                y += bar.height + gap;
+                y += bar.height;
             }
             if (bars.length && !inside) this.nameplate.y = Math.max(baseline, y + gap);
+            this._layoutArcaneElevation();
         }
     };
 }
@@ -144,6 +171,7 @@ function refreshTokenBars() {
 
 export function registerTokenBars() {
     registerTokenMovementSettings();
+    registerCombatTokenHUD();
     game.settings.register(SCOPE, "tokenBarsBelow", {
         name: "Placer les deux barres sous les jetons",
         hint: "Empile les deux barres sous le jeton. Pour les personnages, le nom reste à l’intérieur et les champs PdC/PdF sont côte à côte en dessous.",

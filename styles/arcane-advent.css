@@ -1623,6 +1623,47 @@ body.detached > .aa-detached-sheet .window-content {
 /* Les champs du HUD suivent les couleurs et la disposition des barres. */
 #token-hud.aa-token-resources .attribute.bar1 input { border-color: var(--aa-token-resource-color, #7cd000); }
 #token-hud.aa-token-resources .attribute.bar2 input { border-color: var(--aa-token-resource-color, #659db5); }
+#token-hud .aa-token-defenses {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+    min-width: 240px;
+    pointer-events: auto;
+}
+#token-hud .aa-token-defenses .attribute {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: auto;
+    margin: 0;
+    gap: 2px;
+}
+#token-hud .aa-token-defenses .attribute > span {
+    font-size: 13px;
+    color: #fff;
+    text-shadow: 0 1px 2px #000;
+}
+#token-hud .aa-token-defenses input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    border: 1px solid #c6a66f;
+    cursor: default;
+}
+#token-hud .aa-token-defenses .aa-token-shield {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #fff;
+    background: #222c;
+    border: 1px solid #c6a66f;
+    border-radius: 4px;
+    font-size: 13px;
+}
 #token-hud.aa-token-bars-below .col.middle {
     top: calc(100% + var(--aa-token-resource-offset, 30px));
     height: auto;

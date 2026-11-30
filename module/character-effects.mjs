@@ -6,7 +6,7 @@ import { resolveEffectAmount } from "./effect-amounts.mjs";
 export const EFFECT_ROLL_SCOPES = Object.freeze({
     all: "Tous les jets de d20", ability: "Tests de caractéristique", save: "Jets de sauvegarde",
     skill: "Tests de compétence", attack: "Jets d'attaque", initiative: "Initiative",
-    guard: "Jets de Garde", aptitude: "Jets d'aptitude", damage: "Jets de dégâts", death: "Contre-la-Mort"
+    guard: "Jets de Blocage", aptitude: "Jets d'aptitude", damage: "Jets de dégâts", death: "Contre-la-Mort"
 });
 export const EFFECT_DAMAGE_SOURCES = Object.freeze({ all: "Tout", weapon: "Arme", aptitude: "Aptitude" });
 export const EFFECT_ACTIVATIONS = Object.freeze({
@@ -130,7 +130,7 @@ function normalize(value) {
 
 export function rollRuleMatches(rule, context = {}) {
     if (rule.kind !== "roll" || rule.enabled === false) return false;
-    // Garde is a saving throw; initiative is also a Dexterity check.
+    // Blocage is a saving throw; initiative is also a Dexterity check.
     const scopes = new Set(context.type === "damage" ? ["damage"] : ["all", context.type]);
     if (context.type === "guard") scopes.add("save");
     if (context.type === "initiative") scopes.add("ability");

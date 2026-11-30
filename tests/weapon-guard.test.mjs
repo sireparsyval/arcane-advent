@@ -27,7 +27,7 @@ test("corporeal weapons remain equipped and outside containers until explicitly 
     await ArcaneItem.prototype._preUpdate.call(item,unlocked,{},{});assert.equal(unlocked.system.equipped,false);
 });
 
-test("les anciennes armes de Garde conservent leurs propriétés et deviennent utilisables", () => {
+test("les anciennes armes de Blocage conservent leurs propriétés et deviennent utilisables", () => {
     for (const properties of [["twoHanded", "heavy"], new Set(["finesse"]), undefined]) {
         const source = { equipped: true, guardEnabled: true, properties };
         WeaponData.migrateData(source);
@@ -42,7 +42,7 @@ test("les anciennes armes de Garde conservent leurs propriétés et deviennent u
     }
 });
 
-test("Deux mains ne crée pas la propriété Garde et une Garde existante n'est pas dupliquée", () => {
+test("Deux mains ne crée pas la propriété Blocage et une Blocage existante n'est pas dupliquée", () => {
     const ordinary = { guardEnabled: false, properties: ["twoHanded"] };
     WeaponData.migrateData(ordinary);
     assert.deepEqual(ordinary.properties, ["twoHanded"]);
@@ -51,7 +51,7 @@ test("Deux mains ne crée pas la propriété Garde et une Garde existante n'est 
     assert.deepEqual(existing.properties, ["guard", "finesse"]);
 });
 
-test("décocher Garde ou retirer Deux mains ne réactive ni ne supprime involontairement Garde", async () => {
+test("décocher Blocage ou retirer Deux mains ne réactive ni ne supprime involontairement Blocage", async () => {
     for (const properties of [["finesse"], ["guard", "finesse"]]) {
         const item = { type: "weapon", system: { guardEnabled: true, properties: new Set(["guard", "twoHanded"]) } };
         const changes = { system: { properties } };
@@ -63,7 +63,7 @@ test("décocher Garde ou retirer Deux mains ne réactive ni ne supprime involont
     }
 });
 
-test("la Garde d'un bouclier reste configurable indépendamment des propriétés d'armes", async () => {
+test("la Blocage d'un bouclier reste configurable indépendamment des propriétés d'armes", async () => {
     const changes = { system: { properties: [], guardEnabled: true } };
     await ArcaneItem.prototype._preUpdate.call({ type: "shield", system: {} }, changes, {}, {});
     assert.equal(changes.system.guardEnabled, true);
@@ -71,14 +71,14 @@ test("la Garde d'un bouclier reste configurable indépendamment des propriétés
     assert.equal(getEquipmentConflictType("weapon", new Set(["guard", "twoHanded"])), null);
 });
 
-test("la fiche d'arme propose Garde et enregistre le choix sans exiger Deux mains", async () => {
+test("la fiche d'arme propose Blocage et enregistre le choix sans exiger Deux mains", async () => {
     const sheet = Object.create(ArcaneInventoryItemSheet.prototype);
     sheet.document = { type: "weapon", system: {
         properties: new Set(["guard", "custom"]), damageTypes: new Set(["Tranchants"])
     } };
     const context = await sheet._prepareContext({});
     assert.deepEqual(context.weaponProperties.find(property => property.key === "guard"),
-        { key: "guard", label: "Garde", checked: true });
+        { key: "guard", label: "Blocage", checked: true });
     for (const checked of [[], ["guard"]]) {
         const form = {
             querySelectorAll: () => checked.map(value => ({ value })),

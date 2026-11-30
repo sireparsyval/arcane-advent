@@ -4,7 +4,7 @@ export const COMBAT_STANCES = Object.freeze({
         disadvantageAbility: "constitution", disadvantageSaveLabel: "Constitution"
     },
     defend: {
-        label: "Se Défendre", ability: "constitution", saveLabel: "Constitution",
+        label: "Garde", ability: "constitution", saveLabel: "Constitution",
         disadvantageAbility: "dexterity", disadvantageSaveLabel: "Dextérité"
     }
 });

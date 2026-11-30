@@ -1183,7 +1183,7 @@
                                         <button type="button" aria-pressed="{{#if properties.finesse}}true{{else}}false{{/if}}"
                                             data-action="toggleEquipmentProperty" data-item-id="{{id}}" data-property="finesse">Finesse</button>
                                         <button type="button" aria-pressed="{{#if properties.guard}}true{{else}}false{{/if}}"
-                                            data-action="toggleEquipmentProperty" data-item-id="{{id}}" data-property="guard">Garde</button>
+                                            data-action="toggleEquipmentProperty" data-item-id="{{id}}" data-property="guard">Blocage</button>
                                         <button type="button" aria-pressed="{{#if properties.thrown}}true{{else}}false{{/if}}"
                                             data-action="toggleEquipmentProperty" data-item-id="{{id}}" data-property="thrown">Lancer</button>
                                         <button type="button" aria-pressed="{{#if properties.light}}true{{else}}false{{/if}}"
@@ -1231,7 +1231,7 @@
                                         <span class="aa-equipment-stat" title="Bonus d'Expertise">Exp. {{expertiseBonus}}</span>
                                         <button type="button" aria-pressed="{{#if system.guardEnabled}}true{{else}}false{{/if}}"
                                             data-action="toggleEquipmentProperty" data-item-id="{{id}}" data-property="guard"
-                                            {{#unless @root.canEditState}}disabled{{/unless}}>Garde</button>
+                                            {{#unless @root.canEditState}}disabled{{/unless}}>Blocage</button>
                                         {{> equippedInventoryControls}}
                                     </div>
                                 </div>

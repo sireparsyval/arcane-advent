@@ -22,6 +22,10 @@ class Element {
     replaceChildren(...nodes) { this.children.forEach(node => node.parent = null); this.children = []; this.append(...nodes); }
     setAttribute(key, value) { this.attributes[key] = value; }
     addEventListener(name, callback) { this.listeners[name] = callback; }
+    remove() {
+        if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1);
+        this.parent = null;
+    }
 }
 
 function environment(type = "storage", entries = [], system = { ground: true }) {
@@ -38,7 +42,7 @@ function environment(type = "storage", entries = [], system = { ground: true }) 
     left.append(elevation, lock); right.append(eye, native);
     const root = {
         ownerDocument: { createElement: () => new Element() },
-        querySelector: selector => ({ '[data-action="visibility"]': eye, ".col.left .elevation": elevation, ".col.right": right }[selector]),
+        querySelector: selector => ({ '[data-action="visibility"]': eye, ".col.left .elevation": elevation.parent ? elevation : null, ".col.right": right }[selector]),
         querySelectorAll: () => [lock]
     };
     const app = { document: token, object: { isOwner: true }, render() {}, close() {} };
@@ -50,7 +54,7 @@ test("all tokens move their existing visibility control directly below elevation
     for (const type of ["character", "npc"]) {
         const env = environment(type);
         renderGroundTokenHUD(env.app, env.root);
-        assert.deepEqual(env.left.children, [env.elevation, env.eye, env.lock]);
+        assert.deepEqual(env.left.children, [env.eye, env.lock]);
         assert.deepEqual(env.right.children, [env.native]);
     }
 });

@@ -95,7 +95,7 @@ export class ArcaneItem extends Item {
 
         if (this.type === "weapon" && Object.hasOwn(system, "properties")) {
             // Une modification des propriétés clôt la migration de l'ancien indicateur :
-            // décocher Garde ne doit pas la réactiver au prochain chargement.
+            // décocher Blocage ne doit pas la réactiver au prochain chargement.
             system.guardEnabled = false;
         }
     }
@@ -134,7 +134,7 @@ export class ArcaneItem extends Item {
 
         const equipped = [...projected.values()].filter(item => item.system.equipped);
         if (equippedGuardItems(equipped).length > 1) {
-            ui.notifications.warn("Un seul équipement permettant la Garde peut être équipé à la fois.");
+            ui.notifications.warn("Un seul équipement permettant le Blocage peut être équipé à la fois.");
             return false;
         }
     }
@@ -162,7 +162,7 @@ export class ArcaneItem extends Item {
             const changes = {};
             if (body) {
                 changes["system.equipped"] = true; changes["system.containerId"] = null;
-                if(guardTaken && equipmentAllowsGuard(item)){ui.notifications.warn("Un seul équipement de Garde peut être actif.");return false;}
+                if(guardTaken && equipmentAllowsGuard(item)){ui.notifications.warn("Un seul équipement de Blocage peut être actif.");return false;}
             }
             if (actor?.type === "storage" && EQUIPMENT_TYPES.includes(item.type)) changes["system.equipped"] = false;
             if (containerId && (!inventoryOwner(actor)

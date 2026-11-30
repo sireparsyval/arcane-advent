@@ -26,6 +26,9 @@ class NativeToken {
     }
     _getBarColors() { return { empty: "native-empty", full: "native-full" }; }
     _refreshSize() { this.nameplate.y = this.height + 3; }
+    _refreshTooltip() { this.tooltip.y = -10; }
+    async _drawEffects() { this.icons = []; }
+    async _drawEffect(icon) { this.icons.push(icon); }
     _refreshNameplate() {
         this.nameplate.y = this.height + 3;
         this.nameplate.style = { fontFamily: "Arial", fontWeight: "normal", fontSize: 24, fill: "#ffffff", dropShadow: true, stroke: "#333333", strokeThickness: 1 };
@@ -50,12 +53,35 @@ function fixture(attributes) {
     return token;
 }
 
+test("l’élévation est centrée sur les deux barres accolées après rafraîchissement et redimensionnement", () => {
+    const token = fixture();
+    token.tooltip = { y: -10, height: 20, anchor: { y: 1 } };
+    token._refreshTooltip();
+    assert.equal(token.tooltip.y - 10, (token.bar1.y + token.bar2.y + token.bar2.height) / 2);
+    token.height = 200; token._refreshSize(); token.drawBars();
+    assert.equal(token.tooltip.y - 10, (token.bar1.y + token.bar2.y + token.bar2.height) / 2);
+    assert.equal(token.bar2.y, token.bar1.y + token.bar1.height);
+});
+
+test("le marqueur de stance suit Esquive, Garde et Neutre sans accumulation ni marqueur sur les objets", async () => {
+    const token = fixture(); token.renderFlags = { set() {} };
+    token.actor = { type: "character", system: { defense: { stance: "dodge" } } };
+    await token._drawEffects(); assert.deepEqual(token.icons, ["icons/svg/wingfoot.svg"]);
+    await token._drawEffects(); assert.equal(token.icons.length, 1);
+    token.actor.system.defense.stance = "defend";
+    await token._drawEffects(); assert.deepEqual(token.icons, ["icons/svg/shield.svg"]);
+    token.actor.system.defense.stance = "none";
+    await token._drawEffects(); assert.deepEqual(token.icons, []);
+    token.actor.type = "storage"; token.actor.system.defense.stance = "defend";
+    await token._drawEffects(); assert.deepEqual(token.icons, []);
+});
+
 test("both bars are below the token without covering each other or its name", () => {
     const token = fixture();
     assert.equal(token.bars.getChildByName("bar1"), null);
     assert.equal(token.bars.getChildByName("bar2"), null);
     assert.ok(token.bar1.y > token.height);
-    assert.ok(token.bar2.y > token.bar1.y + token.bar1.height);
+    assert.equal(token.bar2.y, token.bar1.y + token.bar1.height);
     assert.ok(token.nameplate.y > token.bar2.y + token.bar2.height);
     assert.equal(token.bars.visible, false, "Do not expose a hidden bar container");
     assert.deepEqual(token.resources, { consciousness: { value: 19, max: 20 }, fever: { value: 6, max: 6 } });
@@ -78,8 +104,8 @@ test("redraws and resizing do not accumulate offsets and respect UI scale", () =
     token.height = 200; canvas.dimensions.uiScale = 2;
     token._refreshSize(); token.drawBars();
     assert.equal(token.bar1.y, 204);
-    assert.equal(token.bar2.y, 224);
-    assert.ok(token.nameplate.y > 240);
+    assert.equal(token.bar2.y, 220);
+    assert.ok(token.nameplate.y >= 240);
 });
 
 test("turning the bottom layout off restores native positions", () => {

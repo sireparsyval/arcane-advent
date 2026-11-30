@@ -304,7 +304,7 @@ test("réactiver un ancien effet manuel reprend ses réglages individuels et l�
     assert.ok(!Object.keys(changes).some(key => key.startsWith("system.effectActivation")));
 });
 
-test("le bouton Garde expose les statistiques réelles et suit les changements du personnage et de son équipement", async () => {
+test("le bouton Blocage expose les statistiques réelles et suit les changements du personnage et de son équipement", async () => {
     const { sheet } = fixture();
     const sword = { id: "sword", name: "Épée", type: "weapon", system: {
         equipped: true, weaponClass: "Épée", properties: new Set(["guard"]), damageTypes: new Set()

@@ -39,7 +39,7 @@ function actor(items, stance = "defend") {
     return actor;
 }
 
-test("la Garde exige Se Défendre et un unique équipement compatible équipé", () => {
+test("la Blocage exige Garde et un unique équipement compatible équipé", () => {
     const sword = weapon(), other = shield();
     for (const stance of ["none", "dodge", "defend"]) {
         const subject = actor([sword], stance);
@@ -51,7 +51,7 @@ test("la Garde exige Se Défendre et un unique équipement compatible équipé",
     assert.deepEqual(equippedGuardItems([sword, weapon("ordinary", { properties: [] }), shield("stored", { equipped: false })]), [sword]);
 });
 
-test("les jets de Garde utilisent le bon équipement et sont bloqués sans la stance", async () => {
+test("les jets de Blocage utilisent le bon équipement et sont bloqués sans la stance", async () => {
     for (const [item, expected] of [[weapon(), 6], [shield(), 4]]) {
         const subject = actor([item]);
         const roll = await subject.rollGuard(item.id, "advantage");
@@ -65,7 +65,7 @@ test("les jets de Garde utilisent le bon équipement et sont bloqués sans la st
     }
 });
 
-test("Esquive et Se Défendre se remplacent et un second clic retire la stance", async () => {
+test("Esquive et Garde se remplacent et un second clic retire la stance", async () => {
     const subject = actor([]);
     subject.update = async changes => { subject.system.defense.stance = changes["system.defense.stance"]; };
     const sheet = { actor: subject, isEditable: true };
@@ -84,7 +84,7 @@ test("Esquive et Se Défendre se remplacent et un second clic retire la stance",
     assert.equal(subject.system.defense.stance, "none");
 });
 
-test("équiper une nouvelle Garde déséquipe la précédente sans toucher aux autres équipements", async () => {
+test("équiper une nouvelle Blocage déséquipe la précédente sans toucher aux autres équipements", async () => {
     for (const [previous, next] of [[weapon(), shield("new", { equipped: false })],
         [shield(), weapon("new", { equipped: false })], [weapon(), weapon("new", { equipped: false })]]) {
         const ordinary = weapon("ordinary", { properties: new Set() });

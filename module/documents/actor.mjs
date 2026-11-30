@@ -737,7 +737,7 @@ export class ArcaneActor extends Actor {
         return { ...stats, calculation: `${parts.join(" + ")} = ${stats.defense}` };
     }
 
-    // Compatibilité avec les macros qui récupèrent déjà le modificateur du JS de Garde.
+    // Compatibilité avec les macros qui récupèrent déjà le modificateur du JS de Blocage.
     getGuardModifier(item) {
         return this.getGuardStatistics(item)?.savingThrowModifier ?? null;
     }
@@ -748,8 +748,8 @@ export class ArcaneActor extends Actor {
         const stats = this.getGuardStatistics(item);
         if (!stats || !canRollGuard(this, item)) return;
 
-        // Un clic lance uniquement le JS de Garde (et non la Défense fixe).
+        // Un clic lance uniquement le JS de Blocage (et non la Défense fixe).
         return this._rollD20(stats.savingThrowModifier, mode,
-            foundry.utils.escapeHTML("Jet de sauvegarde de Garde — " + item.name), { type: "guard", ability: "strength" });
+            foundry.utils.escapeHTML("Jet de sauvegarde de Blocage — " + item.name), { type: "guard", ability: "strength" });
     }
 }

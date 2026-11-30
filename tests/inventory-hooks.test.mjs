@@ -62,7 +62,7 @@ test("les mises à jour directes refusent plusieurs Gardes équipées et accepte
     }
 });
 
-test("ajouter Garde à un équipement déjà porté respecte aussi la limite", async () => {
+test("ajouter Blocage à un équipement déjà porté respecte aussi la limite", async () => {
     const first = entry("first", "weapon"), second = entry("second", "shield");
     first.system = { ...first.system, equipped: true, properties: ["guard"] };
     second.system = { ...second.system, equipped: true, guardEnabled: false };
@@ -71,7 +71,7 @@ test("ajouter Garde à un équipement déjà porté respecte aussi la limite", a
         updates: [{ _id: second.id, system: { guardEnabled: true } }] }, {}), false);
 });
 
-test("créer plusieurs équipements de Garde n'en équipe qu'un", async () => {
+test("créer plusieurs équipements de Blocage n'en équipe qu'un", async () => {
     const first = entry("first", "weapon"), second = entry("second", "weapon");
     for (const item of [first, second]) Object.assign(item.system, { equipped: true, properties: ["guard"] });
     const parent = { type: "character", items: new Items(), getFlag: () => null };
