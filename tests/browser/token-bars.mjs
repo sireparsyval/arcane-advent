@@ -30,6 +30,10 @@ export async function runTokenHUDTests({ test, assert, equal }) {
         const fever = first.getBoundingClientRect(), consciousness = second.getBoundingClientRect();
         assert(Math.abs(consciousness.top - fever.top) < 1, "Fields are not on the same row");
         assert(consciousness.right < fever.left, "PdC must be left of PdF without overlap");
+        const horizontalGap = fever.left - consciousness.right;
+        const barBottom = root.getBoundingClientRect().top + bars.bar2.y + bars.bar2.height;
+        assert(Math.abs(consciousness.top - barBottom - horizontalGap) < 1,
+            "Gap below bars differs from the gap between the two resource fields");
         assert(Math.abs(consciousness.width - fever.width) < 1, "Fields do not have equal widths");
         assert(fever.right <= root.getBoundingClientRect().right + 1, "Fields overflow the token");
         equal(getComputedStyle(first).borderTopColor, "rgb(242, 201, 76)");
@@ -50,7 +54,7 @@ export async function runTokenHUDTests({ test, assert, equal }) {
     await test("HUD ignores hidden bars for its offset and preserves noncharacter layouts", () => {
         app.object.bars.visible = false;
         styleTokenHUD(app, root);
-        equal(root.style.getPropertyValue("--aa-token-resource-offset"), "6px");
+        equal(root.style.getPropertyValue("--aa-token-resource-offset"), "4px");
         app.object.actor = { type: "storage" };
         styleTokenHUD(app, root);
         assert(!root.classList.contains("aa-token-resources-split"), "Storage received character layout");

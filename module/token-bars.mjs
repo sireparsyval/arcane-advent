@@ -153,7 +153,7 @@ export function styleTokenHUD(app, html) {
         const visibleBars = token.bars?.visible === false ? [] : resourceBars(token);
         const bottom = Math.max(height, ...visibleBars.map(bar => bar.y + bar.height),
             token.nameplate?.visible ? token.nameplate.y + token.nameplate.height * (1 - (token.nameplate.anchor?.y ?? 0)) : height);
-        root.style.setProperty("--aa-token-resource-offset", `${(bottom - height) / scale + 6}px`);
+        root.style.setProperty("--aa-token-resource-offset", `${(bottom - height) / scale + 4}px`);
     }
 }
 
