@@ -1,4 +1,5 @@
-import { renderCombatTokenHUD, toggleDefenseHUD } from "../../module/token-combat-hud.mjs";
+import { renderCombatTokenHUD, toggleDefenseHUD, clearDefenseNameInset, tokenDefensesDisplayed } from "../../module/token-combat-hud.mjs";
+import { createArcaneTokenClass } from "../../module/token-bars.mjs";
 
 export async function runCombatHUDTests({ test, assert, equal }) {
     const root = document.createElement("div");
@@ -9,7 +10,10 @@ export async function runCombatHUDTests({ test, assert, equal }) {
             if (changes["system.defense.stance"]) this.system.defense.stance = changes["system.defense.stance"];
             if (changes["system.rollMode"]) this.system.rollMode = changes["system.rollMode"];
         } };
-    const token = { actor };
+    class BaseToken {}
+    const Token = createArcaneTokenClass(BaseToken);
+    const token = Object.assign(new Token(), { actor, document: { getSize: () => ({ height: 320 }) },
+        nameplate: { y: -22, height: 20, anchor: { y: 0 }, visible: true } });
     const app = { document: { actor }, object: token, rendered: true, render() { draw(); } };
     const draw = () => {
         root.innerHTML = '<div class="col left"><button data-action="sort"></button><button data-action="locked"></button><button data-action="config"></button></div><div class="col right"><button data-action="visibility"></button><button data-action="togglePalette" data-palette="effects"></button><div class="palette" data-palette="effects"></div><button data-action="togglePalette" data-palette="movementActions"></button><div class="palette" data-palette="movementActions"></div><button data-action="target"></button><button data-action="combat"></button></div>';
@@ -47,12 +51,20 @@ export async function runCombatHUDTests({ test, assert, equal }) {
         assert(!root.querySelector(".aa-token-defenses"), "Defenses should initially be hidden");
         await click("defenses");
         const panel = root.querySelector(".aa-token-defenses");
+        equal(token.nameplate.y, 2);
+        assert(tokenDefensesDisplayed(token), "Open defense HUD should inset the name");
         equal([...panel.querySelectorAll("input")].map(input => input.value), ["12", "15", "13", "14"]);
         assert([...panel.querySelectorAll("input")].every(input => input.readOnly), "Defense inputs are editable");
         assert(panel.getBoundingClientRect().bottom < root.getBoundingClientRect().top, "Defenses overlap the token");
         await click("defenses"); assert(!root.querySelector(".aa-token-defenses"), "Hide did not remove the panel");
+        equal(token.nameplate.y, -22);
         await toggleDefenseHUD(app, token);
         assert(root.querySelector(".aa-token-defenses"), "Keyboard toggle did not show defenses");
+        equal(token.nameplate.y, 2);
+        clearDefenseNameInset(app);
+        equal(token.nameplate.y, -22);
+        assert(!tokenDefensesDisplayed(token), "Closing the HUD should restore the name");
+        draw();
         await click("defenses");
         assert(!root.querySelector(".aa-token-defenses"), "Button and keyboard toggle do not share their state");
     });

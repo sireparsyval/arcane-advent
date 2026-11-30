@@ -11,6 +11,27 @@ const MODE_VIEWS = {
 };
 const defenseVisibility = new WeakMap();
 const pendingDefenseHUD = new WeakSet();
+const defenseHUDTokens = new WeakMap();
+const insetNameTokens = new WeakSet();
+
+export function tokenDefensesDisplayed(token) { return insetNameTokens.has(token); }
+
+export function clearDefenseNameInset(app) {
+    const token = defenseHUDTokens.get(app);
+    if (!token) return;
+    defenseHUDTokens.delete(app);
+    insetNameTokens.delete(token);
+    token._layoutArcaneBars?.();
+}
+
+function updateDefenseNameInset(app, shown) {
+    clearDefenseNameInset(app);
+    const token = app.object;
+    if (!shown || !token) return;
+    defenseHUDTokens.set(app, token);
+    insetNameTokens.add(token);
+    token._layoutArcaneBars?.();
+}
 
 export async function toggleDefenseHUD(app, token) {
     if (!app || pendingDefenseHUD.has(app) || !["character", "npc"].includes(token?.actor?.type)) return;
@@ -76,6 +97,7 @@ export function orderCombatTokenHUD(root) {
 export function renderCombatTokenHUD(app, html) {
     const root = html?.querySelector ? html : html?.[0];
     const actor = app.document?.actor;
+    updateDefenseNameInset(app, Boolean(root && ["character", "npc"].includes(actor?.type) && defenseVisibility.get(app)));
     if (!root || !["character", "npc"].includes(actor?.type)) return;
     const right = root.querySelector(".col.right"), left = root.querySelector(".col.left");
     if (!right || !left) return;
@@ -162,6 +184,7 @@ export function registerCombatTokenHUD() {
         repeat: false
     });
     Hooks.on("renderTokenHUD", renderCombatTokenHUD);
+    Hooks.on("closeTokenHUD", clearDefenseNameInset);
     const refresh = actor => {
         if (!actor || !canvas?.ready) return;
         for (const token of canvas.tokens?.placeables ?? []) {

@@ -1,5 +1,5 @@
 import { registerTokenMovementSettings, tokenMovementSpeed } from "./token-movement.mjs";
-import { registerCombatTokenHUD, stanceTokenIcon } from "./token-combat-hud.mjs";
+import { registerCombatTokenHUD, stanceTokenIcon, tokenDefensesDisplayed } from "./token-combat-hud.mjs";
 
 const SCOPE = "arcane-advent";
 const RESOURCES = {
@@ -110,9 +110,11 @@ export function createArcaneTokenClass(BaseToken) {
             const baseline = this._aaNameplateY ?? height + gap;
             const inside = characterToken(this);
             const bars = resourceBars(this);
-            // Keep the entire name above the upper edge, regardless of text anchor.
+            // Only the token whose open HUD shows defenses moves its name inside.
             this.nameplate.y = inside
-                ? -gap - (this.nameplate.height ?? 0) * (1 - (this.nameplate.anchor?.y ?? 0))
+                ? tokenDefensesDisplayed(this)
+                    ? gap + (this.nameplate.height ?? 0) * (this.nameplate.anchor?.y ?? 0)
+                    : -gap - (this.nameplate.height ?? 0) * (1 - (this.nameplate.anchor?.y ?? 0))
                 : baseline;
             if (!belowTokens() || !this.bars) {
                 this._layoutArcaneElevation();
