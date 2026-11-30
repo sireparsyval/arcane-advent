@@ -13,17 +13,18 @@ test("clic, clavier et menu utilisent les mêmes slots avec la vraie Hotbar Foun
     globalThis._loc = value => value;
     const Native = new Function("ApplicationV2", "HandlebarsApplicationMixin", "fromUuid", "getDocumentClass", "TextEditor", "Hooks", "Macro", code)
         (class {}, Base => Base, () => {}, () => {}, {}, {}, class {});
-    let normalExec = 0, sharedExec = 0, edits = 0;
+    let normalExec = 0, sharedExec = 0, personalExec = 0, edits = 0;
     const normal = { id: "normal", name: "Personnel", execute() { normalExec++; }, isOwner: true, sheet: { render() { edits++; } } };
     const shared = { id: "shared", name: "Commun", execute() { sharedExec++; }, isOwner: true, sheet: { render() { edits++; } } };
+    const personal = { id: "personal", name: "Personnage personnel", execute() { personalExec++; }, isOwner: true, sheet: { render() { edits++; } } };
     const slots = { 1: "shared" };
     const actor = { uuid: "Actor.a", type: "character", isOwner: true, getFlag: () => ({ slots }) };
     const User = createCharacterHotbarUserClass(class {
         hotbar = { 1: "normal" }; mode = true;
-        getFlag() { return this.mode; }
+        getFlag(_scope, key) { return key === "characterHotbarMode" ? this.mode : { "Actor%2Ea": { slots: { 1: "personal" } } }; }
         getHotbarMacros(page = 1) { return Array.from({ length: 10 }, (_, i) => ({ slot: (page - 1) * 10 + i + 1, macro: i === 0 ? normal : null })); }
     });
-    const user = new User(); globalThis.game = { user, macros: new Map([["normal", normal], ["shared", shared]]) };
+    const user = new User(); globalThis.game = { user, macros: new Map([["normal", normal], ["shared", shared], ["personal", personal]]) };
     globalThis.canvas = { ready: true, tokens: { controlled: [{ actor }] } };
     const Hotbar = createCharacterHotbarClass(Native), hotbar = new Hotbar();
     const entry = { dataset: { slot: "1" }, closest() { return this; } };
@@ -35,6 +36,13 @@ test("clic, clavier et menu utilisent les mêmes slots avec la vraie Hotbar Foun
     assert.equal(sharedExec, 2);
     hotbar._getContextMenuOptions().find(item => item.label === "MACRO.Edit").onClick(null, entry);
     assert.equal(edits, 1);
+    user.mode = "personal";
+    assert.equal(hotbar.slots[0].macro, personal);
+    await Hotbar.DEFAULT_OPTIONS.actions.execute.call(hotbar, { target: entry });
+    hotbar.slots.find(slot => slot.key === 1).macro.execute();
+    assert.equal(personalExec, 2);
+    hotbar._getContextMenuOptions().find(item => item.label === "MACRO.Edit").onClick(null, entry);
+    assert.equal(edits, 2);
     // Without another render, keyboard and click must immediately use the
     // personal bar after selection ends, despite core's cached rendered slots.
     canvas.tokens.controlled = [];

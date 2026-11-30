@@ -35,7 +35,14 @@ export async function runCharacterHotbarTests({ test, assert, equal }) {
             assert(button.title.includes("Actor.a"), "Missing actor name");
             equal(button.getAttribute("aria-pressed"), "true");
             button.click(); await new Promise(resolve => setTimeout(resolve, 0));
-            equal(mode, false); assert(renders > 0, "No hotbar refresh");
+            equal(mode, "personal"); assert(renders > 0, "No hotbar refresh");
+            decorateCharacterHotbar({ locked: false }, root);
+            assert(root.querySelector("[data-character-hotbar-toggle]").title.includes("personnel"), "Personal mode is not labeled");
+            root.querySelector("[data-character-hotbar-toggle]").click(); await new Promise(resolve => setTimeout(resolve, 0));
+            equal(mode, "off");
+            decorateCharacterHotbar({ locked: false }, root);
+            root.querySelector("[data-character-hotbar-toggle]").click(); await new Promise(resolve => setTimeout(resolve, 0));
+            equal(mode, "character");
         });
         await test("zéro ou plusieurs sélections rendent la barre habituelle sans désactiver le mode", () => {
             mode = true;
@@ -57,7 +64,7 @@ export async function runCharacterHotbarTests({ test, assert, equal }) {
             root.querySelector("li").dispatchEvent(blocked); assert(blocked.defaultPrevented, "Locked bar can be dragged");
         });
         await test("l’effacement global reste absent dans tous les modes et les raccourcis sont conservés", () => {
-            for (const enabled of [true, false]) for (const controlled of [[], [{ actor: a }], [{ actor: a }, { actor: b }]]) {
+            for (const enabled of [true, false, "off", "character", "personal"]) for (const controlled of [[], [{ actor: a }], [{ actor: a }, { actor: b }]]) {
                 mode = enabled; canvas.tokens.controlled = controlled;
                 decorateCharacterHotbar({ locked: false }, root);
                 assert(!root.querySelector('[data-action="clear"]'), "Clear button returned");

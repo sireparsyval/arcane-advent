@@ -1,4 +1,4 @@
-import { assignCapturedHotbarMacro, selectedHotbarActor } from "./character-hotbar.mjs";
+import { assignCapturedHotbarMacro, characterHotbarMode, selectedHotbarActor } from "./character-hotbar.mjs";
 
 // Raccourcis : un slot appelle les jets vivants de la fiche, jamais une formule figée.
 const HOTBAR_ACTIONS = new Set([
@@ -50,6 +50,7 @@ export function registerArcaneHotbar() {
     Hooks.on("hotbarDrop", (hotbar, data, slot) => {
         if (data?.type !== "ArcaneAdventRoll") return;
         const destination = selectedHotbarActor();
+        const destinationMode = characterHotbarMode();
         // Retour synchrone : le traitement natif du dépôt dans ce slot est annulé.
         void (async () => {
             if (!HOTBAR_ACTIONS.has(data.action) || !data.actorUuid || !game.user) return;
@@ -73,7 +74,7 @@ export function registerArcaneHotbar() {
                 img: actor.img || "icons/svg/d20-highlight.svg",
                 command
             }, { renderSheet: false });
-            if (macro) await assignCapturedHotbarMacro(game.user, destination, macro, slot);
+            if (macro) await assignCapturedHotbarMacro(game.user, destination, macro, slot, undefined, destinationMode);
         })().catch(error => {
             console.error("Arcane Advent | Raccourci", error);
             ui.notifications.error("Impossible de créer le raccourci de jet.");

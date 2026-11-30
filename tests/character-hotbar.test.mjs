@@ -1,11 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { assignCapturedHotbarMacro, assignCharacterMacro, characterHotbarSlots,
-    createCharacterHotbarUserClass, registerCharacterHotbars, selectedHotbarActor, syncCharacterHotbarPermissions } from "../module/character-hotbar.mjs";
+    characterHotbarMode, personalCharacterHotbarSlots, createCharacterHotbarUserClass, registerCharacterHotbars, selectedHotbarActor, syncCharacterHotbarPermissions } from "../module/character-hotbar.mjs";
 
 class NativeUser {
     constructor(id) { this.id = id; this.mode = true; this.hotbar = { 1: "normal" }; this.nativeWrites = []; }
-    getFlag() { return this.mode; }
+    personalBars = {};
+    getFlag(_scope, key) { return key === "characterHotbarMode" ? this.mode : this.personalBars; }
+    async update(changes) {
+        for (const [path, value] of Object.entries(changes)) {
+            const parts = path.split(".");
+            const actorKey = parts[3], slot = parts.at(-1);
+            const slots = (this.personalBars[actorKey] ??= { slots: {} }).slots;
+            if (slot.startsWith("-=")) delete slots[slot.slice(2)]; else slots[slot] = value;
+        }
+    }
     getHotbarMacros(page = 1) { return [{ slot: (page - 1) * 10 + 1, macro: { id: "normal" } }]; }
     async assignHotbarMacro(macro, slot) { this.nativeWrites.push([macro, slot]); return this; }
 }
@@ -62,6 +71,54 @@ test("MJ et joueur retrouvent les mêmes cinquante emplacements du personnage", 
     assert.equal(user.getHotbarMacros(5).at(-1).macro, null);
     assert.deepEqual(user.hotbar, { 1: "normal" }); assert.deepEqual(player.hotbar, { 1: "normal" });
     assert.equal(macro.ownership.player, 1); assert.equal(macro.ownership.observer, undefined);
+});
+
+test("les trois modes conservent les anciennes barres et isolent les raccourcis personnels par joueur et personnage", async () => {
+    const { a, b, user, player, macro } = fixture();
+    assert.equal(characterHotbarMode(user), "character", "Ancien mode true conservé");
+    await user.assignHotbarMacro(macro, 1);
+    user.mode = "personal";
+    assert.equal(user.getHotbarMacros()[0].macro, null);
+    await user.assignHotbarMacro(macro, 50);
+    assert.equal(user.getHotbarMacros(5).at(-1).macro, macro);
+    assert.deepEqual(characterHotbarSlots(a), { 1: "m" });
+    assert.deepEqual(personalCharacterHotbarSlots(user, a), { 50: "m" });
+    canvas.tokens.controlled = [{ actor: b }];
+    assert.equal(user.getHotbarMacros(5).at(-1).macro, null);
+    await user.assignHotbarMacro(macro, 2);
+    assert.deepEqual(personalCharacterHotbarSlots(user, b), { 2: "m" });
+    canvas.tokens.controlled = [{ actor: a }];
+    game.user = player; player.mode = "personal";
+    assert.equal(player.getHotbarMacros(5).at(-1).macro, null);
+    await player.assignHotbarMacro(macro, 3);
+    assert.deepEqual(personalCharacterHotbarSlots(player, a), { 3: "m" });
+    game.user = user; user.mode = "character";
+    assert.equal(user.getHotbarMacros()[0].macro, macro);
+    user.mode = "off";
+    assert.equal(user.getHotbarMacros()[0].macro.id, "normal");
+    assert.equal(selectedHotbarActor(), null);
+    assert.deepEqual(user.hotbar, { 1: "normal" });
+});
+
+test("les échanges personnels, suppressions et dépôts asynchrones ne touchent pas aux barres communes", async () => {
+    const { a, b, user, macro } = fixture();
+    user.mode = "personal";
+    const other = { id: "second" };
+    const ownership = { ...macro.ownership };
+    await user.assignHotbarMacro(macro, 1);
+    await user.assignHotbarMacro(other, 2);
+    await user.assignHotbarMacro(macro, 2, { fromSlot: 1 });
+    assert.deepEqual(personalCharacterHotbarSlots(user, a), { 1: "second", 2: "m" });
+    assert.deepEqual(macro.ownership, ownership, "Une macro personnelle n’est pas partagée aux autres propriétaires");
+    const target = selectedHotbarActor(), mode = characterHotbarMode();
+    user.mode = "character"; canvas.tokens.controlled = [{ actor: b }];
+    await assignCapturedHotbarMacro(user, target, macro, 4, undefined, mode);
+    assert.deepEqual(personalCharacterHotbarSlots(user, a), { 1: "second", 2: "m", 4: "m" });
+    assert.deepEqual(characterHotbarSlots(a), {});
+    assert.deepEqual(characterHotbarSlots(b), {});
+    user.mode = "personal"; canvas.tokens.controlled = [{ actor: a }];
+    await user.assignHotbarMacro(null, 2);
+    assert.deepEqual(personalCharacterHotbarSlots(user, a), { 1: "second", 4: "m" });
 });
 
 test("déplacer et retirer un raccourci ne supprime pas les macros ou l’autre barre", async () => {
