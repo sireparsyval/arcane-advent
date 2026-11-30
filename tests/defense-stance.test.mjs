@@ -22,6 +22,27 @@ globalThis.foundry = {
 };
 const { ArcaneActor } = await import("../module/documents/actor.mjs");
 const { ArcaneCharacterSheet } = await import("../module/applications/actor/character-sheet.mjs");
+
+test("le toggle de prise Polyvalente enregistre son état et respecte les droits et l’équipement", async () => {
+    const item = { id: "v", type: "weapon", system: { equipped: true, properties: new Set(["versatile"]), versatile: { twoHanded: false } } };
+    const writes = [];
+    const sheet = { isEditable: true, actor: { items: new Map([[item.id, item]]), async updateInventoryItem(id, changes) {
+        writes.push([id, changes]); item.system.versatile.twoHanded = changes["system.versatile.twoHanded"];
+    } } };
+    const click = () => ArcaneCharacterSheet.DEFAULT_OPTIONS.actions.toggleWeaponGrip.call(sheet, null, { dataset: { itemId: item.id } });
+    await click(); assert.equal(item.system.versatile.twoHanded, true);
+    await click(); assert.equal(item.system.versatile.twoHanded, false);
+    assert.equal(writes.length, 2);
+    sheet.isEditable = false; await click();
+    sheet.isEditable = true; item.system.equipped = false; await click();
+    item.system.equipped = true; item.system.properties.clear(); await click();
+    assert.equal(writes.length, 2);
+    const calls = [];
+    sheet.actor.rollWeaponDamage = async (...args) => calls.push(args);
+    await ArcaneCharacterSheet.DEFAULT_OPTIONS.actions.rollWeaponDamage.call(sheet, null, { dataset: { itemId: "v", versatile: "true" } });
+    await ArcaneCharacterSheet.DEFAULT_OPTIONS.actions.rollWeaponDamage.call(sheet, null, { dataset: { itemId: "v" } });
+    assert.deepEqual(calls, [["v", { versatile: true }], ["v", { versatile: false }]]);
+});
 class Items extends Map { [Symbol.iterator]() { return this.values(); } }
 const weapon = (id = "sword", system = {}) => ({ id, name: id, type: "weapon",
     system: { equipped: true, properties: new Set(["guard"]), ...system } });

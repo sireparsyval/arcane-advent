@@ -6,6 +6,7 @@ import { expertiseMatches, matchingExpertiseBonus } from "../expertise.mjs";
 import { STORAGE_IMAGE } from "../storage.mjs";
 import { withWeaponAmmunition } from "../weapon-ammunition.mjs";
 import { weaponAttackRestrictions } from "../weapon-usage.mjs";
+import { weaponUsesVersatileDamage } from "../weapon-grip.mjs";
 import { effectSkillRows } from "../effect-skills.mjs";
 import { activeCharacterEffects, conditionActor, resolveRollEffects, sourceConditionsSatisfied } from "../character-effects.mjs";
 import { isAptitudeDamageRoll } from "../damage-effects.mjs";
@@ -559,7 +560,7 @@ export class ArcaneActor extends Actor {
         weaponId,
         {
             applyModifier = true,
-            versatile = false,
+            versatile,
             bonusAction = false
         } = {}
     ) {
@@ -570,6 +571,7 @@ export class ArcaneActor extends Actor {
         }
 
 
+        versatile ??= weaponUsesVersatileDamage(weapon);
         const baseFormula = versatile
             ? weapon.system.versatile?.damageFormula?.trim() || "1d4"
             : weapon.system.damageFormula?.trim() || "1d4";

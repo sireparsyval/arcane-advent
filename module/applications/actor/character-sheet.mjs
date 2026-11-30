@@ -287,6 +287,7 @@ export class ArcaneCharacterSheet
             rollWeaponDamage: this._onRollWeaponDamage,
 
             toggleEquipmentProperty: this._onToggleEquipmentProperty,
+            toggleWeaponGrip: this._onToggleWeaponGrip,
 
             rollWeaponBonusDamage: this._onRollWeaponBonusDamage,
             rollWeaponVersatileDamage: this._onRollWeaponVersatileDamage,
@@ -2325,8 +2326,18 @@ export class ArcaneCharacterSheet
         const weaponId = target.dataset.itemId;
 
         await this.actor.rollWeaponDamage(
-            weaponId
+            weaponId,
+            { versatile: target.dataset.versatile === "true" }
         );
+    }
+
+    static async _onToggleWeaponGrip(_event, target) {
+        const weapon = this.actor.items.get(target.dataset.itemId);
+        if (!this.isEditable || weapon?.type !== "weapon" || !weapon.system.equipped
+            || !new Set(weapon.system.properties).has("versatile")) return;
+        await this.actor.updateInventoryItem(weapon.id, {
+            "system.versatile.twoHanded": !weapon.system.versatile?.twoHanded
+        });
     }
 
     static async _onToggleEquipmentProperty(

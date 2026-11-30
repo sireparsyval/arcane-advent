@@ -45,6 +45,20 @@ test("shared attack icons cover melee, thrown and ranged weapons with the same p
     }
 });
 
+test("le raccourci de dégâts choisit une seule formule selon la prise Polyvalente et conserve l’action bonus", () => {
+    const weapon={id:"w",name:"Épée",type:"weapon",system:{equipped:true,properties:new Set(["versatile","light"]),damageFormula:"1d6",versatile:{damageFormula:"1d10",twoHanded:false}}};
+    const a=actor([weapon]);
+    assert.equal(equippedAttackShortcuts(a)[0].formula,"1d6");
+    weapon.system.versatile.twoHanded=true;
+    let row=equippedAttackShortcuts(a)[0];
+    assert.equal(row.formula,"1d10"); assert.equal(row.twoHanded,true); assert.equal(row.light,true);
+    weapon.system.versatile.damageFormula=" ";
+    assert.equal(equippedAttackShortcuts(a)[0].formula,"1d4");
+    weapon.system.properties.delete("versatile");
+    row=equippedAttackShortcuts(a)[0];
+    assert.equal(row.formula,"1d6"); assert.equal(row.twoHanded,false);
+});
+
 test("conditional unarmed effects update normal and bonus damage and resolve sheet references", () => {
     const rule = { ...newEffectRule(), target:"unarmedDamage", amountFormula:"@abilities.dexterity.modifier",
         activationMode:"conditions", conditionIds:["ready"] };

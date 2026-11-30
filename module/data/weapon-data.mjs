@@ -108,6 +108,7 @@ export class WeaponData extends EquipmentData {
 
             // Paramètres utilisés si propriété "Polyvalente".
             versatile: new SchemaField({
+                twoHanded: new BooleanField({ initial: false }),
 
                 damageFormula: new StringField({
                     required: true,

@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import { activeCharacterEffects, resolveRollEffects } from "../module/character-effects.mjs";
+import { weaponUsesVersatileDamage } from "../module/weapon-grip.mjs";
 const source = readFileSync(new URL("../module/documents/actor.mjs",import.meta.url),"utf8");
 const declaration = source.slice(source.indexOf("    async rollWeaponDamage("), source.indexOf("    getWeaponAbilityData("));
-const rollDamage = new Function("activeCharacterEffects", "resolveRollEffects", "return ({"+declaration.trim()+"}).rollWeaponDamage")(activeCharacterEffects, resolveRollEffects);
+const rollDamage = new Function("activeCharacterEffects", "resolveRollEffects", "weaponUsesVersatileDamage", "return ({"+declaration.trim()+"}).rollWeaponDamage")(activeCharacterEffects, resolveRollEffects, weaponUsesVersatileDamage);
 
 test("light versatile bonus damage uses the secondary die and retains only negative ability modifiers", async () => {
     const messages=[];
@@ -39,4 +40,21 @@ test("les formules vides utilisent 1d4 avec Force ou Finesse et les règles norm
     weapon.system.damageFormula="2d6";
     assert.equal((await rollDamage.call(actor,"knife")).formula,"2d6 + 4");
     assert.equal((await rollDamage.call(actor,"knife",{versatile:true})).formula,"1d4 + 4");
+});
+
+test("les jets automatiques suivent la prise Polyvalente tandis que les jets explicites restent disponibles", async () => {
+    globalThis.foundry={dice:{Roll:class{
+        constructor(formula){this.formula=formula;} async evaluate(){} async toMessage(){}
+    }},documents:{ChatMessage:{getSpeaker:()=>({})}}};
+    const weapon={id:"w",type:"weapon",name:"Épée",system:{properties:new Set(["versatile"]),damageFormula:"1d6",versatile:{damageFormula:"1d10",twoHanded:false}}};
+    const actor={system:{},items:new Map([["w",weapon]]),getWeaponAbilityData:()=>({modifier:3})};
+    assert.equal((await rollDamage.call(actor,"w")).formula,"1d6 + 3");
+    weapon.system.versatile.twoHanded=true;
+    assert.equal((await rollDamage.call(actor,"w")).formula,"1d10 + 3");
+    assert.equal((await rollDamage.call(actor,"w",{bonusAction:true})).formula,"1d10");
+    assert.equal((await rollDamage.call(actor,"w",{versatile:false})).formula,"1d6 + 3");
+    weapon.system.versatile.damageFormula="";
+    assert.equal((await rollDamage.call(actor,"w")).formula,"1d4 + 3");
+    weapon.system.properties.clear();
+    assert.equal((await rollDamage.call(actor,"w")).formula,"1d6 + 3");
 });

@@ -1146,6 +1146,7 @@
                                         <label class="aa-equipment-inline" title="Dégâts polyvalents — vide : 1d4"><input class="aa-weapon-formula" type="text" value="{{system.versatile.damageFormula}}" placeholder="1d4" data-equipment-edit data-item-id="{{id}}" data-item-field="system.versatile.damageFormula" aria-label="Dégâts polyvalents"></label>
                                         <button type="button" data-action="rollWeaponVersatileDamage" data-item-id="{{id}}" title="Dégâts polyvalents">💥</button>
                                         {{#if properties.light}}<button type="button" data-action="rollWeaponBonusDamage" data-item-id="{{id}}" data-versatile="true" title="Dégâts polyvalents d’action bonus">➕</button>{{/if}}
+                                        <button type="button" data-action="toggleWeaponGrip" data-item-id="{{id}}" aria-pressed="{{#if system.versatile.twoHanded}}true{{else}}false{{/if}}" title="Choisir la prise en main utilisée sous Statut" {{#unless @root.canEditState}}disabled{{/unless}}>À deux mains</button>
                                     {{/if}}
                                     <div class="aa-weapon-ranges">
                                         <span>{{#if properties.thrown}}Portées{{else}}{{#if properties.ammunition}}Portées{{else}}Portée{{/if}}{{/if}}</span>
