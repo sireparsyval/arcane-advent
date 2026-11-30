@@ -1132,6 +1132,7 @@
                                     {{> equippedInventoryControls}}
                                     <button type="button" data-action="toggleCorporealWeapon" data-item-id="{{id}}" aria-pressed="{{system.corporeal}}"
                                         title="Arme corporelle : toujours équipée, sans poids" {{#unless @root.canEditState}}disabled{{/unless}}>{{#if system.corporeal}}🔒{{else}}🔓{{/if}}</button>
+                                    {{#if system.corporeal}}<button type="button" data-action="toggleUnarmedShortcut" data-item-id="{{id}}" aria-pressed="{{system.replacesUnarmed}}" aria-label="Style de combat corporel : masquer le bouton Sans arme" title="Style de combat corporel : masque le bouton Sans arme sous Statut" {{#unless @root.canEditState}}disabled{{/unless}}>👊</button>{{/if}}
                                 </div>
 
                                 <div class="aa-weapon-combat aa-weapon-combat-compact">

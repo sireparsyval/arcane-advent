@@ -1,6 +1,6 @@
 <section class="aa-panel aa-combat-shortcuts" aria-label="Attaques et dégâts">
     <div class="aa-combat-shortcut-group">
-        <button type="button" title="Dégâts à mains nues : {{unarmed.damage}} — 1 + modificateur de Force" aria-label="Dégâts à mains nues : {{unarmed.damage}}">👊</button>
+        {{#if showUnarmedShortcut}}<button type="button" title="Dégâts à mains nues : {{unarmed.damage}} — 1 + modificateur de Force" aria-label="Dégâts à mains nues : {{unarmed.damage}}">👊</button>{{/if}}
         <button type="button" data-action="rollImprovisedDamage" title="Arme improvisée ou usage détourné : 1d4 + modificateur de Force" aria-label="Dégâts d’arme improvisée">💥</button>
     </div>
     {{#each weaponShortcuts}}

@@ -87,6 +87,7 @@
         <fieldset {{#unless editable}}disabled{{/unless}}>
             <legend>Arme</legend>
             <label class="aa-checkbox-toggle"><input type="checkbox" name="system.corporeal" {{#if system.corporeal}}checked{{/if}}><span>🔒 Arme corporelle</span></label>
+            <label class="aa-checkbox-toggle"><input type="checkbox" name="system.replacesUnarmed" {{#if system.replacesUnarmed}}checked{{/if}}><span>👊 Style corporel : masquer le bouton Sans arme</span></label>
             {{> aaInventoryItemField label="Classe d’arme" type="text" name="system.weaponClass"
                 value=system.weaponClass}}
             {{> aaInventoryItemField label="Formule de dégâts" type="text" name="system.damageFormula"

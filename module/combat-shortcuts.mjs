@@ -11,6 +11,11 @@ export function weaponAttackIcon(weapon) {
     return properties.has("thrown") ? "🗡️" : properties.has("ammunition") ? "🏹" : "⚔️";
 }
 
+export function hasUnarmedCombatStyle(actor) {
+    return [...actor.items].some(item => item.type === "weapon" && item.system.equipped
+        && item.system.corporeal && item.system.replacesUnarmed);
+}
+
 export function equippedAttackShortcuts(actor) {
     return [...actor.items].filter(item => item.type === "weapon" && item.system.equipped)
         .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0)).map(weapon => {

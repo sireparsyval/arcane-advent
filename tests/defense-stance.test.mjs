@@ -23,6 +23,20 @@ globalThis.foundry = {
 const { ArcaneActor } = await import("../module/documents/actor.mjs");
 const { ArcaneCharacterSheet } = await import("../module/applications/actor/character-sheet.mjs");
 
+test("le toggle Sans arme s’enregistre uniquement sur une arme corporelle modifiable", async () => {
+    const item = { id: "style", type: "weapon", system: { corporeal: true, replacesUnarmed: false } };
+    const writes = [];
+    const sheet = { isEditable: true, actor: { items: new Map([[item.id, item]]), async updateInventoryItem(id, changes) {
+        writes.push([id, changes]); item.system.replacesUnarmed = changes["system.replacesUnarmed"];
+    } } };
+    const click = () => ArcaneCharacterSheet.DEFAULT_OPTIONS.actions.toggleUnarmedShortcut.call(sheet, null, { dataset: { itemId: item.id } });
+    await click(); assert.equal(item.system.replacesUnarmed, true);
+    await click(); assert.equal(item.system.replacesUnarmed, false);
+    item.system.corporeal = false; await click();
+    item.system.corporeal = true; sheet.isEditable = false; await click();
+    assert.equal(writes.length, 2);
+});
+
 test("le toggle de prise Polyvalente enregistre son état et respecte les droits et l’équipement", async () => {
     const item = { id: "v", type: "weapon", system: { equipped: true, properties: new Set(["versatile"]), versatile: { twoHanded: false } } };
     const writes = [];

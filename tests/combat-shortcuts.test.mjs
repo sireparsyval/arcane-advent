@@ -1,11 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { unarmedDamage, equippedAttackShortcuts, weaponAttackIcon } from "../module/combat-shortcuts.mjs";
+import { unarmedDamage, hasUnarmedCombatStyle, equippedAttackShortcuts, weaponAttackIcon } from "../module/combat-shortcuts.mjs";
 import { newEffectRule } from "../module/character-effects.mjs";
 function actor(items = [], settings = {}) {
     return { items, getFlag: () => settings, system: { abilities: { strength: {modifier:2}, dexterity:{modifier:4} }, effectRules: {} },
         getWeaponAbilityData: () => ({ key:"strength", modifier:2 }), getExpertiseBonus: () => 3 };
 }
+
+test("seul un style corporel équipé explicitement choisi masque le bouton sans arme", () => {
+    const weapon = { type: "weapon", system: { equipped: true, corporeal: true, replacesUnarmed: false } };
+    const a = actor([weapon]);
+    assert.equal(hasUnarmedCombatStyle(a), false);
+    weapon.system.replacesUnarmed = true;
+    assert.equal(hasUnarmedCombatStyle(a), true);
+    weapon.system.equipped = false; assert.equal(hasUnarmedCombatStyle(a), false);
+    weapon.system.equipped = true; weapon.system.corporeal = false;
+    assert.equal(hasUnarmedCombatStyle(a), false);
+    weapon.system.corporeal = true;
+    const second = { type: "weapon", system: { equipped: true, corporeal: true, replacesUnarmed: true } };
+    a.items.push(second); weapon.system.replacesUnarmed = false;
+    assert.equal(hasUnarmedCombatStyle(a), true);
+    second.system.replacesUnarmed = false;
+    assert.equal(hasUnarmedCombatStyle(a), false);
+});
 test("unarmed damage uses Force and ignores old Expertise, ability and bonus-action settings", () => {
     const items=[{id:"e",type:"expertise",system:{bonus:9}}];
     const a=actor(items,{expertiseIds:["e"],ability:"dexterity",bonusAction:true});

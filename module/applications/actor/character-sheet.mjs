@@ -3,7 +3,7 @@ import { requestInventoryAction } from "../../storage.mjs";
 import { ARCANE_ALIGNMENTS, ARCANE_NEEDS } from "../../config.mjs";
 import { bindDefenseReductionTooltips } from "../../defense-reductions.mjs";
 import { bindGroundImagePreviews } from "../../ground-image-previews.mjs";
-import { unarmedDamage, equippedAttackShortcuts, weaponAttackIcon } from "../../combat-shortcuts.mjs";
+import { unarmedDamage, hasUnarmedCombatStyle, equippedAttackShortcuts, weaponAttackIcon } from "../../combat-shortcuts.mjs";
 import { ammunitionItems } from "../../weapon-ammunition.mjs";
 import { weaponAttackRestrictions } from "../../weapon-usage.mjs";
 import { openEffectSkillsDialog } from "../effect-skills-dialog.mjs";
@@ -278,6 +278,11 @@ export class ArcaneCharacterSheet
                 const weapon = this.actor.items.get(target.dataset.itemId);
                 if (this.isEditable && weapon?.type === "weapon") await this.actor.updateInventoryItem(weapon.id, { "system.corporeal": !weapon.system.corporeal });
             },
+            toggleUnarmedShortcut: async function (_event, target) {
+                const weapon = this.actor.items.get(target.dataset.itemId);
+                if (!this.isEditable || weapon?.type !== "weapon" || !weapon.system.corporeal) return;
+                await this.actor.updateInventoryItem(weapon.id, { "system.replacesUnarmed": !weapon.system.replacesUnarmed });
+            },
             weaponAmmunitionMenu: this._onWeaponAmmunitionMenu,
             throwWeapon: async function (_event, target) {
                 try { await throwInventoryWeapon(this.actor,target.dataset.itemId); }
@@ -353,6 +358,7 @@ export class ArcaneCharacterSheet
 
         context.canEditState = this.isEditable;
         context.unarmed = unarmedDamage(this.actor);
+        context.showUnarmedShortcut = !hasUnarmedCombatStyle(this.actor);
         context.weaponShortcuts = equippedAttackShortcuts(this.actor);
         context.arcanologyHTML = context.compactNPC ? "" : await foundry.applications.handlebars.renderTemplate(
             "systems/arcane-advent/templates/actor/arcanology-notebook.hbs",
