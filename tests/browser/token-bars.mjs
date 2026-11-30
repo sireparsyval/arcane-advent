@@ -40,6 +40,9 @@ export async function runTokenHUDTests({ test, assert, equal }) {
         equal(getComputedStyle(second).borderTopColor, "rgb(189, 55, 55)");
         equal(first.getAttribute("aria-label"), "Points de Fièvre");
         equal(first.value, "6"); equal(second.value, "19");
+        app.object.nameplate.y = -10;
+        styleTokenHUD(app, root);
+        equal(root.style.getPropertyValue("--aa-token-name-inset"), "10px");
     });
 
     await test("character HUD stays below the frame with updated colors when native bars are enabled", () => {

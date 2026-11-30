@@ -1625,7 +1625,7 @@ body.detached > .aa-detached-sheet .window-content {
 #token-hud.aa-token-resources .attribute.bar2 input { border-color: var(--aa-token-resource-color, #659db5); }
 #token-hud .aa-token-defenses {
     position: absolute;
-    bottom: calc(100% + 8px);
+    bottom: calc(100% + max(8px, var(--aa-token-name-inset, 0px) + 4px));
     left: 50%;
     transform: translateX(-50%);
     display: grid;

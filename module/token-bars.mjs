@@ -83,10 +83,17 @@ export function createArcaneTokenClass(BaseToken) {
             if (!this.tooltip) return;
             const { height } = this.document.getSize();
             const bars = resourceBars(this);
-            // Elevation stays readable over the status bars, without a HUD input.
+            const anchor = this.tooltip.anchor?.y ?? 1;
+            if (characterToken(this)) {
+                const gap = 2 * (canvas.dimensions?.uiScale ?? 1);
+                const bottomBars = !belowTokens() ? bars.filter(bar => bar.y >= height / 2 && bar.y < height) : [];
+                const inset = bottomBars.length ? height - Math.min(...bottomBars.map(bar => bar.y)) + gap : gap;
+                this.tooltip.y = height - inset - (this.tooltip.height ?? 0) * (1 - anchor);
+                return;
+            }
+            // Scene objects retain their existing elevation layout.
             const top = bars.length ? Math.min(...bars.map(bar => bar.y)) : height;
             const bottom = bars.length ? Math.max(...bars.map(bar => bar.y + bar.height)) : height;
-            const anchor = this.tooltip.anchor?.y ?? 1;
             this.tooltip.y = (top + bottom) / 2 + (anchor - 0.5) * (this.tooltip.height ?? 0);
         }
 
@@ -103,14 +110,14 @@ export function createArcaneTokenClass(BaseToken) {
             const baseline = this._aaNameplateY ?? height + gap;
             const inside = characterToken(this);
             const bars = resourceBars(this);
-            // Respect the native text anchor, font and visibility. The bottom of
-            // the name stays inside the frame, above any native bottom bar.
-            const bottomBars = !belowTokens() ? bars.filter(bar => bar.y >= height / 2 && bar.y < height) : [];
-            const inset = bottomBars.length ? height - Math.min(...bottomBars.map(bar => bar.y)) + gap : gap;
+            // Center character names on the upper edge, regardless of text anchor.
             this.nameplate.y = inside
-                ? height - inset - (this.nameplate.height ?? 0) * (1 - (this.nameplate.anchor?.y ?? 0))
+                ? (this.nameplate.height ?? 0) * ((this.nameplate.anchor?.y ?? 0) - 0.5)
                 : baseline;
-            if (!belowTokens() || !this.bars) return;
+            if (!belowTokens() || !this.bars) {
+                this._layoutArcaneElevation();
+                return;
+            }
             let y = height + gap;
             for (const bar of bars) {
                 bar.position.set(0, y);
@@ -150,6 +157,10 @@ export function styleTokenHUD(app, html) {
     if (token) {
         const { height } = app.document.getSize();
         const scale = canvas.dimensions?.uiScale ?? 1;
+        const name = token.nameplate;
+        const nameInset = split && name?.visible
+            ? Math.max(0, (name.height ?? 0) * (name.anchor?.y ?? 0) - name.y) / scale : 0;
+        root.style.setProperty("--aa-token-name-inset", `${nameInset}px`);
         const visibleBars = token.bars?.visible === false ? [] : resourceBars(token);
         const bottom = Math.max(height, ...visibleBars.map(bar => bar.y + bar.height),
             token.nameplate?.visible ? token.nameplate.y + token.nameplate.height * (1 - (token.nameplate.anchor?.y ?? 0)) : height);
@@ -174,7 +185,7 @@ export function registerTokenBars() {
     registerCombatTokenHUD();
     game.settings.register(SCOPE, "tokenBarsBelow", {
         name: "Placer les deux barres sous les jetons",
-        hint: "Empile les deux barres sous le jeton. Pour les personnages, le nom reste à l’intérieur et les champs PdC/PdF sont côte à côte en dessous.",
+        hint: "Accole les deux barres sous le jeton. Pour les personnages, le nom chevauche le bord supérieur, l’élévation reste en bas dans le cadre et les champs PdC/PdF sont côte à côte en dessous.",
         scope: "world", config: true, type: Boolean, default: true, onChange: refreshTokenBars
     });
     for (const resource of Object.values(RESOURCES)) {
