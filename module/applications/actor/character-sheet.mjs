@@ -2639,30 +2639,32 @@ export class ArcaneCharacterSheet
 
     static async _onAddDamageReduction(event, target) {
         const { itemId } = target.dataset;
-        const item = this.actor.items.get(itemId);
-        if (!["shield", "protection"].includes(item?.type)) return;
+        let item = this.actor.items.get(itemId);
+        if (!this.isEditable || !["shield", "protection"].includes(item?.type)) return;
 
-        const typeInput = this.element.querySelector(
-            `[data-reduction-type-input][data-item-id="${itemId}"]`
-        );
-        const valueInput = this.element.querySelector(
-            `[data-reduction-value-input][data-item-id="${itemId}"]`
-        );
-        if (!typeInput || !valueInput) return;
+        const name = await formDialog.wait({
+            window: { title: "Ajouter une réduction de dégâts" },
+            position: { width: 320, height: "auto" },
+            content: '<label class="form-group stacked">Nom du type<input type="text" name="damageType" placeholder="Tranchants…" required pattern=".*\\S.*" autofocus></label>',
+            buttons: [{ action: "add", label: "Ajouter", default: true,
+                callback: (_event, button) => button.form.querySelector('[name="damageType"]').value
+            }, { action: "cancel", label: "Annuler", type: "button", callback: () => false }],
+            rejectClose: false
+        });
+        if (typeof name !== "string" || !name.trim()) return;
+        item = this.actor.items.get(itemId);
+        if (!this.isEditable || !["shield", "protection"].includes(item?.type)) return;
 
-        const type = damageTypeLabel(typeInput.value.replace(/\./g, "").trim());
+        const type = damageTypeLabel(name.replace(/\./g, "").trim());
         if (!type || /^[-=]=/.test(type) || ["__proto__", "Constructor", "Prototype"].includes(type)) return;
-        if (!valueInput.reportValidity()) return;
 
         const existingType = Object.keys(item.system.damageReductions).find(
             key => key.toLowerCase() === type.toLowerCase()
         );
+        if (existingType) return;
         await item.update({
-            [`system.damageReductions.${existingType ?? type}`]: Number(valueInput.value)
+            [`system.damageReductions.${type}`]: 0
         });
-
-        typeInput.value = "";
-        valueInput.value = "";
     }
 
     static async _onRemoveDamageReduction(event, target) {
