@@ -11,7 +11,7 @@ export async function runCombatHUDTests({ test, assert, equal }) {
         } };
     const app = { document: { actor }, render() { draw(); } };
     const draw = () => {
-        root.innerHTML = '<div class="col left"><button data-action="sort"></button><button data-action="locked"></button></div><div class="col right"><button data-action="target"></button></div>';
+        root.innerHTML = '<div class="col left"><button data-action="sort"></button><button data-action="locked"></button><button data-action="config"></button></div><div class="col right"><button data-action="visibility"></button><button data-action="togglePalette" data-palette="effects"></button><div class="palette" data-palette="effects"></div><button data-action="togglePalette" data-palette="movementActions"></button><div class="palette" data-palette="movementActions"></div><button data-action="target"></button><button data-action="combat"></button></div>';
         renderCombatTokenHUD(app, root);
     };
     const click = async key => {
@@ -29,10 +29,16 @@ export async function runCombatHUDTests({ test, assert, equal }) {
         }
         assert(root.querySelector('[data-action="target"]'), "Native targeting disappeared");
         equal(root.querySelectorAll("[data-aa-combat-control]").length, 3);
+        const order = column => [...root.querySelectorAll(`.col.${column} > button`)].map(button => button.dataset.aaCombatControl ?? button.dataset.palette ?? button.dataset.action);
+        equal(order("left"), ["combat", "effects", "visibility", "sort", "locked"]);
+        equal(order("right"), ["target", "mode", "stance", "defenses", "movementActions"]);
+        assert(!root.querySelector('[data-action="config"]'), "Configuration control should be removed");
+        assert(root.querySelector('.col.left .palette[data-palette="effects"]'), "Status palette did not follow its button");
+        assert(root.querySelector('.col.right .palette[data-palette="movementActions"]'), "Movement palette disappeared");
     });
-    await test("defenses toggle immediately above lock and show four read-only values above the token", async () => {
+    await test("defenses toggle on the right before movement and show four read-only values above the token", async () => {
         const toggle = root.querySelector('[data-aa-combat-control="defenses"]');
-        assert(toggle.nextElementSibling.dataset.action === "locked", "Defense toggle is not above lock");
+        assert(toggle.nextElementSibling.dataset.palette === "movementActions", "Defense toggle is not before movement");
         assert(!root.querySelector(".aa-token-defenses"), "Defenses should initially be hidden");
         await click("defenses");
         const panel = root.querySelector(".aa-token-defenses");

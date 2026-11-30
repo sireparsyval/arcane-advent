@@ -20,6 +20,30 @@ export function stanceTokenIcon(actor) {
     return { dodge: "icons/svg/wingfoot.svg", defend: "icons/svg/shield.svg" }[actor.system?.defense?.stance] ?? null;
 }
 
+export function orderCombatTokenHUD(root) {
+    const left = root.querySelector(".col.left"), right = root.querySelector(".col.right");
+    if (!left || !right) return;
+    root.querySelector('[data-action="config"]')?.remove();
+    const move = (column, selector, palette) => {
+        const button = root.querySelector(selector);
+        if (button) column.append(button);
+        if (palette) {
+            const menu = root.querySelector(`.palette[data-palette="${palette}"]`);
+            if (menu) column.append(menu);
+        }
+    };
+    for (const [selector, palette] of [
+        ['[data-action="combat"]'],
+        ['[data-action="togglePalette"][data-palette="effects"]', "effects"],
+        ['[data-action="visibility"]'], ['[data-action="sort"]'], ['[data-action="locked"]']
+    ]) move(left, selector, palette);
+    for (const [selector, palette] of [
+        ['[data-action="target"]'], ['[data-aa-combat-control="mode"]'],
+        ['[data-aa-combat-control="stance"]'], ['[data-aa-combat-control="defenses"]'],
+        ['[data-action="togglePalette"][data-palette="movementActions"]', "movementActions"]
+    ]) move(right, selector, palette);
+}
+
 export function renderCombatTokenHUD(app, html) {
     const root = html?.querySelector ? html : html?.[0];
     const actor = app.document?.actor;
@@ -62,13 +86,13 @@ export function renderCombatTokenHUD(app, html) {
     const shown = defenseVisibility.get(app) ?? false;
     const toggle = makeButton("defenses", `${shown ? "Masquer" : "Afficher"} les Défenses`, "fa-shield");
     toggle.classList.toggle("active", shown); toggle.setAttribute("aria-pressed", String(shown));
-    const lock = left.querySelector('[data-action="locked"]');
-    if (lock) lock.before(toggle); else left.append(toggle);
+    right.append(toggle);
     toggle.addEventListener("click", event => {
         event.preventDefault(); event.stopPropagation();
         defenseVisibility.set(app, !shown);
         app.render({ force: true });
     });
+    orderCombatTokenHUD(root);
     if (!shown) return;
     const panel = root.ownerDocument.createElement("div");
     panel.className = "aa-token-defenses";
