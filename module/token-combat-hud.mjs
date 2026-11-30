@@ -24,6 +24,13 @@ export function orderCombatTokenHUD(root) {
     const left = root.querySelector(".col.left"), right = root.querySelector(".col.right");
     if (!left || !right) return;
     root.querySelector('[data-action="config"]')?.remove();
+    const effects = root.querySelector('[data-action="togglePalette"][data-palette="effects"]');
+    if (effects) {
+        const icon = root.ownerDocument.createElement("i");
+        icon.className = "fa-solid fa-sparkles";
+        icon.setAttribute("aria-hidden", "true");
+        effects.replaceChildren(icon);
+    }
     const move = (column, selector, palette) => {
         const button = root.querySelector(selector);
         if (button) column.append(button);
@@ -34,11 +41,11 @@ export function orderCombatTokenHUD(root) {
     };
     for (const [selector, palette] of [
         ['[data-action="combat"]'],
-        ['[data-action="togglePalette"][data-palette="effects"]', "effects"],
+        ['[data-action="target"]'],
         ['[data-action="visibility"]'], ['[data-action="sort"]'], ['[data-action="locked"]']
     ]) move(left, selector, palette);
     for (const [selector, palette] of [
-        ['[data-action="target"]'], ['[data-aa-combat-control="mode"]'],
+        ['[data-action="togglePalette"][data-palette="effects"]', "effects"], ['[data-aa-combat-control="mode"]'],
         ['[data-aa-combat-control="stance"]'], ['[data-aa-combat-control="defenses"]'],
         ['[data-action="togglePalette"][data-palette="movementActions"]', "movementActions"]
     ]) move(right, selector, palette);
@@ -68,6 +75,12 @@ export function renderCombatTokenHUD(app, html) {
         const [label, icon] = views[current] ?? views[states[0]];
         const next = nextCombatState(current, states);
         const button = makeButton(key, `${key === "stance" ? "Stance" : "Jets manuels"} : ${label} · Passer à ${views[next][0]}`, icon);
+        if (key === "stance" && current === "dodge") {
+            const image = root.ownerDocument.createElement("img");
+            image.src = stanceTokenIcon(actor); image.alt = "";
+            image.setAttribute("aria-hidden", "true");
+            button.replaceChildren(image);
+        }
         button.classList.toggle("active", current !== states[0]);
         button.disabled = !editable;
         button.addEventListener("click", async event => {

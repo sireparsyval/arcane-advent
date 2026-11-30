@@ -23,6 +23,9 @@ export async function runCombatHUDTests({ test, assert, equal }) {
     await test("character stance and manual roll controls cycle independently without replacing native buttons", async () => {
         for (const stance of ["dodge", "defend", "none"]) {
             await click("stance"); equal(actor.system.defense.stance, stance);
+            if (stance === "dodge") {
+                assert(root.querySelector('[data-aa-combat-control="stance"] img').getAttribute("src") === "icons/svg/wingfoot.svg", "Dodge icon differs from the token marker");
+            }
         }
         for (const mode of ["advantage", "disadvantage", "normal"]) {
             await click("mode"); equal(actor.system.rollMode, mode);
@@ -30,10 +33,11 @@ export async function runCombatHUDTests({ test, assert, equal }) {
         assert(root.querySelector('[data-action="target"]'), "Native targeting disappeared");
         equal(root.querySelectorAll("[data-aa-combat-control]").length, 3);
         const order = column => [...root.querySelectorAll(`.col.${column} > button`)].map(button => button.dataset.aaCombatControl ?? button.dataset.palette ?? button.dataset.action);
-        equal(order("left"), ["combat", "effects", "visibility", "sort", "locked"]);
-        equal(order("right"), ["target", "mode", "stance", "defenses", "movementActions"]);
+        equal(order("left"), ["combat", "target", "visibility", "sort", "locked"]);
+        equal(order("right"), ["effects", "mode", "stance", "defenses", "movementActions"]);
         assert(!root.querySelector('[data-action="config"]'), "Configuration control should be removed");
-        assert(root.querySelector('.col.left .palette[data-palette="effects"]'), "Status palette did not follow its button");
+        assert(root.querySelector('.col.right .palette[data-palette="effects"]'), "Status palette did not follow its button");
+        assert(root.querySelector('[data-palette="effects"] i.fa-sparkles'), "Effects should use the monochrome sparkles icon");
         assert(root.querySelector('.col.right .palette[data-palette="movementActions"]'), "Movement palette disappeared");
     });
     await test("defenses toggle on the right before movement and show four read-only values above the token", async () => {
