@@ -32,8 +32,8 @@ test("two corporeal weapons do not hide a third light weapon, including unconfig
     assert.deepEqual(rows.map(row=>row.id),["martial","tail","knife"]);
     assert.equal(rows[2].light,true);
     assert.equal(rows[2].hasVersatile,true);
-    assert.equal(rows[2].formula,"");
-    assert.equal(rows[2].versatile,"");
+    assert.equal(rows[2].formula,"1d4");
+    assert.equal(rows[2].versatile,"1d4");
     assert.equal(rows[2].icon,"🗡️");
     items[2].system.damageFormula="1d6";
     assert.equal(equippedAttackShortcuts(actor(items))[2].formula,"1d6");

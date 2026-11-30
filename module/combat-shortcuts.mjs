@@ -19,8 +19,8 @@ export function equippedAttackShortcuts(actor) {
             const total = ability.modifier + bonus;
             return { id: weapon.id, name: weapon.name, attack: total >= 0 ? `+${total}` : String(total),
                 icon: weaponAttackIcon(weapon),
-                formula: weapon.system.damageFormula?.trim() ?? "",
-                versatile: properties.has("versatile") ? weapon.system.versatile.damageFormula.trim() : "",
+                formula: weapon.system.damageFormula?.trim() || "1d4",
+                versatile: properties.has("versatile") ? weapon.system.versatile?.damageFormula?.trim() || "1d4" : "",
                 hasVersatile: properties.has("versatile"),
                 light: properties.has("light") };
         });

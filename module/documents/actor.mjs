@@ -571,14 +571,8 @@ export class ArcaneActor extends Actor {
 
 
         const baseFormula = versatile
-            ? weapon.system.versatile.damageFormula.trim()
-            : weapon.system.damageFormula.trim();
-
-
-        if (!baseFormula) {
-            ui.notifications.warn(`Renseignez la formule de dégâts${versatile ? " polyvalents" : ""} de « ${weapon.name} » dans Équipement.`);
-            return;
-        }
+            ? weapon.system.versatile?.damageFormula?.trim() || "1d4"
+            : weapon.system.damageFormula?.trim() || "1d4";
 
 
         const ability =
