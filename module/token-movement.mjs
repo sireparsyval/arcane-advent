@@ -23,7 +23,29 @@ export function tokenMovementSpeed(token, { mode = "tracker", fixedSpeed = 12 } 
     return Number.isFinite(result) && result > 0 ? result : fallback;
 }
 
+export function createArcaneTokenRulerClass(BaseRuler) {
+    return class ArcaneTokenRuler extends BaseRuler {
+        _getWaypointLabelContext(waypoint, state) {
+            const context = super._getWaypointLabelContext(waypoint, state);
+            const actor = this.token?.actor ?? this.token?.document?.actor;
+            if (!context || !["character", "npc"].includes(actor?.type)) return context;
+            const trackers = actor.system?.trackers;
+            const speed = trackers?.effectiveSpeed ?? trackers?.speed;
+            if (!Number.isFinite(speed) || speed < 0) return context;
+            const measurement = context.cost ?? (context.distance ? { ...context.distance, units: context.units } : null);
+            if (!measurement) return context;
+            const label = speed.toLocaleString(game.i18n.lang, { maximumFractionDigits: 2 });
+            // Keep native distances, terrain costs, waypoint deltas and elevation.
+            // The sheet's speed stays in meters, independently of animation speed.
+            return { ...context, cost: { ...measurement, units: `${measurement.units ?? ""} / ${label} m`.trim() } };
+        }
+    };
+}
+
 export function registerTokenMovementSettings() {
+    if (globalThis.CONFIG?.Token?.rulerClass) {
+        CONFIG.Token.rulerClass = createArcaneTokenRulerClass(CONFIG.Token.rulerClass);
+    }
     game.settings.register(SCOPE, "tokenMovementMode", {
         name: "Vitesse d’animation des personnages",
         hint: "Utilise la Vitesse effective de chaque personnage/PNJ (effets et encombrement compris), ou une vitesse fixe commune. Le tracker est interprété en mètres par seconde d’animation et converti selon l’échelle de la scène. Aucun changement aux distances autorisées en jeu.",

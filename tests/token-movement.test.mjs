@@ -1,10 +1,42 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { registerTokenMovementSettings, tokenMovementSpeed } from "../module/token-movement.mjs";
+import { createArcaneTokenRulerClass, registerTokenMovementSettings, tokenMovementSpeed } from "../module/token-movement.mjs";
 import { createArcaneTokenClass } from "../module/token-bars.mjs";
 function token(speed = 10, distance = 1, units = "m", type = "character") {
     return { actor: { type, system: { trackers: { speed, effectiveSpeed: speed } } }, scene: { grid: { distance, units } } };
 }
+
+test("le libellé de déplacement ajoute la Vitesse effective sans changer les mesures ni l’élévation", () => {
+    globalThis.game = { i18n: { lang: "fr" } };
+    const native = { cost: { total: "1,5", units: "m", delta: "+1,5" }, elevation: { total: "+2" } };
+    class NativeRuler { _getWaypointLabelContext() { return native; } }
+    const Ruler = createArcaneTokenRulerClass(NativeRuler);
+    const ruler = new Ruler(); ruler.token = token(8);
+    let result = ruler._getWaypointLabelContext({}, {});
+    assert.equal(`${result.cost.total} ${result.cost.units}`, "1,5 m / 8 m");
+    assert.equal(result.cost.delta, "+1,5");
+    assert.equal(result.elevation, native.elevation);
+    assert.equal(native.cost.units, "m");
+    ruler.token.actor.system.trackers.effectiveSpeed = 4.5;
+    result = ruler._getWaypointLabelContext({}, {});
+    assert.equal(result.cost.units, "m / 4,5 m");
+    ruler.token.actor.system.trackers.effectiveSpeed = 0;
+    assert.equal(ruler._getWaypointLabelContext({}, {}).cost.units, "m / 0 m");
+    ruler.token.actor.type = "storage";
+    assert.equal(ruler._getWaypointLabelContext({}, {}), native);
+});
+
+test("la règle conserve les points masqués, les vitesses absentes et les unités de scène", () => {
+    globalThis.game = { i18n: { lang: "fr" } };
+    class NativeRuler { _getWaypointLabelContext() { return this.context; } }
+    const Ruler = createArcaneTokenRulerClass(NativeRuler);
+    const ruler = new Ruler(); ruler.token = token(8, 5, "ft");
+    assert.equal(ruler._getWaypointLabelContext({}, {}), undefined);
+    ruler.context = { distance: { total: "5", delta: "+5" }, units: "ft" };
+    assert.equal(ruler._getWaypointLabelContext({}, {}).cost.units, "ft / 8 m");
+    delete ruler.token.actor.system.trackers;
+    assert.equal(ruler._getWaypointLabelContext({}, {}), ruler.context);
+});
 
 test("chaque personnage utilise son propre tracker courant et l’échelle de la scène", () => {
     const a = token(12), b = token(6, 2);
