@@ -24,6 +24,11 @@ export async function runControllerMenuTests({ test, assert, equal }) {
         assert(view.root.textContent.includes("1d12"));
         assert(view.root.querySelector(".is-current .is-selected .is-long"));
         assert(getComputedStyle(view.root.querySelector(".is-current .aa-controller-pointer")).opacity === "1");
+        const selected = view.root.querySelector(".is-current .is-selected");
+        const pointer = selected.querySelector(".aa-controller-pointer").getBoundingClientRect();
+        const bullet = selected.querySelector(".aa-controller-bullet").getBoundingClientRect();
+        const label = selected.querySelector(".aa-controller-label").getBoundingClientRect();
+        assert(pointer.right <= bullet.left && bullet.right <= label.left);
     });
     await test("controller legends switch brands including contextual attack and damage commands", () => {
         for (const [value, labels] of [["xbox", ["A", "B", "X", "Y"]], ["playstation", ["✕", "○", "□", "△"]],

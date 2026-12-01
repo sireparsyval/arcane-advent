@@ -3277,7 +3277,7 @@ body.detached > .aa-detached-sheet .window-content {
 .aa-controller-menu .aa-controller-row { display: flex; position: relative; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; text-align: left; background: transparent; border: 0; border-radius: 0; line-height: 20px; }
 .aa-controller-menu .aa-controller-row.is-selected { background: #52402f; color: #fff2d6; }
 .aa-controller-row.has-separator { border-top: 1px dashed #81735e; margin-top: 7px; padding-top: 12px; }
-.aa-controller-pointer { position: fixed; transform: translateX(-30px); opacity: 0; font-size: 22px; pointer-events: none; }
+.aa-controller-pointer { display: inline-flex; flex: 0 0 24px; justify-content: center; opacity: 0; font-size: 22px; pointer-events: none; }
 .is-current .is-selected .aa-controller-pointer { opacity: 1; }
 .aa-controller-bullet { color: #bca27b; }
 .aa-controller-label { display: block; min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; }
